@@ -47,11 +47,11 @@ jobs:
               for s in anws.get("latest_airport_list", {}).get("Taiwan", []):
                   report = s.get("REPORT") or ""
                   body = _re.split(r"\b(BECMG|TEMPO|INTER|NOSIG|RMK)\b", report)[0]
-                  clouds = [{"cover": c, "base": int(h) * 100} for c, h in _re.findall(r"\b(FEW|SCT|BKN|OVC)(\d{3})\b", body)]
+                  clouds = [{"cover": c, "base": int(h) * 100} for c, h in _re.findall(r"\b(FEW|SCT|BKN|OVC)(\d{3})(?:CB|TCU)?\b", body)]
                   vv = _re.search(r"\bVV(\d{3})\b", body)
                   if vv:
                       clouds.append({"cover": "OVX", "base": int(vv.group(1)) * 100})
-                  wx = [t for t in body.split() if _re.fullmatch(r"[+-]?(VC)?(TS|SH|FZ|MI|BC|PR|DR|BL)?(RA|SN|DZ|GR|GS|PL|IC|FG|BR|HZ|FU|VA|DU|SA|SQ|FC|SS|DS|PO)+", t)]
+                  wx = [t for t in body.split() if _re.fullmatch(r"[+-]?(VC)?(TS|SH|FZ|MI|BC|PR|DR|BL)?(RA|SN|DZ|GR|GS|PL|IC|FG|BR|HZ|FU|VA|DU|SA|SQ|FC|SS|DS|PO)+", t) or _re.fullmatch(r"[+-]?(VC)?TS", t)]
                   vis = s.get("VIS")
                   metar[s["STID"]] = {"reportTime": s.get("datatime"), "wdir": s.get("WDIR"), "wspd": s.get("WDSD"), "wgst": s.get("GUST"),
                                       "visib": "6+" if vis is not None and vis >= 9999 else (round(vis / 1609.34, 2) if vis is not None else None),
