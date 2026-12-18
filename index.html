@@ -48,6 +48,16 @@ small{color:#9db8c6}
 <div class="limit"><label>雲幕高 AGL呎 ≥</label><input id="limCeil" type="number" inputmode="numeric" placeholder="例如 1500"></div>
 <div class="limit"><label>能見度 哩 ≥</label><input id="limVis" type="number" inputmode="decimal" step="0.1" placeholder="例如 3"></div>
 <div class="limit"><label>側風 kt ≤</label><input id="limXwind" type="number" inputmode="numeric" placeholder="例如 15"></div>
+<div class="limit"><label>跑道狀況 ≥</label><input id="limRunway" type="number" inputmode="numeric" min="0" max="6" placeholder="0～6"><button type="button" id="runwayInfo" style="width:52px;flex:none;margin:0;padding:7px 0;border-radius:50%">i</button></div>
+<div id="runwayHelp" style="display:none;background:#183243;border-radius:10px;padding:10px 14px;line-height:1.5">
+6 跑道表面乾燥<br>
+5 跑道表面被任何可見的水覆蓋，深度在3mm以下<br>
+4 室外溫度達-15 ℃，跑道表面有積雪情況<br>
+3 跑道表面浸濕或水深在3mm（含）以下<br>
+2 跑道表面積水深度超過3mm以上<br>
+1 跑道表面結冰<br>
+0 跑道表面壓實的冰塊正在溶解、地面呈濕滑狀態
+</div>
 <label>預計起飛時間</label>
 <div class="row">
 <div><label style="white-space:nowrap">時段</label><input id="from" type="time" step="300"></div>
@@ -71,7 +81,7 @@ small{color:#9db8c6}
 </div>
 <div id="results"></div>
 <small>資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕），僅供參考，起飛前請以官方 METAR／TAF 為準。離線時顯示最後一次查詢結果。</small>
-<div id="version">版本 v9</div>
+<div id="version">版本 v10</div>
 </section>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -115,17 +125,17 @@ function renderAirports(){
 }
 renderAirports();
 $('clearSel').onclick=()=>{selected.clear();saveSel();renderAirports();};
-['limCeil','limVis','limXwind'].forEach(id=>{
+['limCeil','limVis','limXwind','limRunway'].forEach(id=>{
   $(id).value=localStorage.getItem('tw_'+id)||'';
   $(id).addEventListener('change',()=>localStorage.setItem('tw_'+id,$(id).value));
 });
-const PRESETS=[{name:'自設'},{name:'一般',vis:1,ceil:300},{name:'發動機/安控/出廠',vis:3,ceil:1500}];
+const PRESETS=[{name:'自設'},{name:'一般',vis:1,ceil:300,xwind:25},{name:'發動機/安控/出廠',vis:3,ceil:1500,xwind:25}];
 let myPresets=[];try{myPresets=JSON.parse(localStorage.getItem('twPresets')||'[]')}catch(e){}
 function allPresets(){return PRESETS.concat(myPresets)}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function renderLoad(){
   $('loadBox').innerHTML=allPresets().map((pr,i)=>{
-    const label=esc(pr.name)+(pr.vis!=null?'：'+pr.vis+'哩、'+pr.ceil+'呎'+(pr.xwind!=null?'、側風'+pr.xwind+'kt':''):'');
+    const label=esc(pr.name);
     const del=i>=PRESETS.length?`<button type="button" class="sub" data-del="${i}" style="margin:4px 0;flex:none;width:96px;background:#6d4c41">刪除</button>`:'';
     return `<div class="row"><div><button type="button" class="sub" data-load="${i}" style="margin:4px 0;font-size:20px;white-space:normal">${label}</button></div>${del}</div>`;
   }).join('');
@@ -137,6 +147,8 @@ function renderLoad(){
     $('limXwind').value=pr.xwind!=null?pr.xwind:''; // 條件沒存側風就清掉，不留上一個條件的側風數字誤判
     localStorage.setItem('tw_limVis',pr.vis);localStorage.setItem('tw_limCeil',pr.ceil);
     localStorage.setItem('tw_limXwind',$('limXwind').value);
+    $('limRunway').value=pr.runway!=null?pr.runway:'';
+    localStorage.setItem('tw_limRunway',$('limRunway').value);
     $('status').textContent='已載入「'+pr.name+'」'+(pr.xwind!=null?'':'（側風未設定，不判斷）');
   });
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
@@ -147,16 +159,17 @@ function renderLoad(){
     $('status').textContent='已刪除條件「'+pr.name+'」';
   });
 }
+$('runwayInfo').onclick=()=>{$('runwayHelp').style.display=$('runwayHelp').style.display==='none'?'block':'none'};
 $('loadBtn').onclick=()=>{renderLoad();
   $('loadBox').style.display=$('loadBox').style.display==='none'?'block':'none';};
 $('saveBtn').onclick=()=>{
   $('saveBox').style.display=$('saveBox').style.display==='none'?'block':'none';};
 $('saveConfirm').onclick=()=>{
   const name=$('saveName').value.trim();
-  const vis=parseFloat($('limVis').value),ceil=parseFloat($('limCeil').value),xwind=parseFloat($('limXwind').value);
+  const vis=parseFloat($('limVis').value),ceil=parseFloat($('limCeil').value),xwind=parseFloat($('limXwind').value),runway=parseFloat($('limRunway').value);
   if(!name||isNaN(vis)||isNaN(ceil)){$('status').textContent='先填名稱、雲幕高與能見度再存檔';return}
   myPresets=myPresets.filter(pr=>pr.name!==name);
-  myPresets.push({name,vis,ceil,xwind:isNaN(xwind)?null:xwind});
+  myPresets.push({name,vis,ceil,xwind:isNaN(xwind)?null:xwind,runway:isNaN(runway)?null:runway});
   localStorage.setItem('twPresets',JSON.stringify(myPresets));
   $('saveBox').style.display='none';$('saveName').value='';
   $('status').textContent='已存檔「'+name+'」，可在載入選用';
