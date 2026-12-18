@@ -81,7 +81,7 @@ small{color:#9db8c6}
 </div>
 <div id="results"></div>
 <small>資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕），僅供參考，起飛前請以官方 METAR／TAF 為準。離線時顯示最後一次查詢結果。</small>
-<div id="version">版本 v11</div>
+<div id="version">版本 v12</div>
 </section>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -142,7 +142,7 @@ function renderLoad(){
   document.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{
     const pr=allPresets()[+b.dataset.load];
     $('loadBox').style.display='none';
-    if(pr.vis==null){$('status').textContent='自設：直接改下面三個數字';return}
+    if(pr.vis==null){$('status').textContent='自設：直接改下面數字';return}
     $('limVis').value=pr.vis;$('limCeil').value=pr.ceil;
     $('limXwind').value=pr.xwind!=null?pr.xwind:''; // 條件沒存側風就清掉，不留上一個條件的側風數字誤判
     localStorage.setItem('tw_limVis',pr.vis);localStorage.setItem('tw_limCeil',pr.ceil);
@@ -168,6 +168,7 @@ $('saveConfirm').onclick=()=>{
   const name=$('saveName').value.trim();
   const vis=parseFloat($('limVis').value),ceil=parseFloat($('limCeil').value),xwind=parseFloat($('limXwind').value),runway=parseFloat($('limRunway').value);
   if(!name||isNaN(vis)||isNaN(ceil)){$('status').textContent='先填名稱、雲幕高與能見度再存檔';return}
+  if(!isNaN(runway)&&(!Number.isInteger(runway)||runway<0||runway>6)){$('status').textContent='跑道狀況要填 0～6 的整數';return}
   myPresets=myPresets.filter(pr=>pr.name!==name);
   myPresets.push({name,vis,ceil,xwind:isNaN(xwind)?null:xwind,runway:isNaN(runway)?null:runway});
   localStorage.setItem('twPresets',JSON.stringify(myPresets));
@@ -175,7 +176,7 @@ $('saveConfirm').onclick=()=>{
   $('status').textContent='已存檔「'+name+'」，可在載入選用';
 };
 // 預設一般
-if(localStorage.getItem('tw_limVis')===null&&localStorage.getItem('tw_limCeil')===null){$('limVis').value=1;$('limCeil').value=300;localStorage.setItem('tw_limVis',1);localStorage.setItem('tw_limCeil',300);}
+if(localStorage.getItem('tw_limVis')===null&&localStorage.getItem('tw_limCeil')===null){$('limVis').value=1;$('limCeil').value=300;$('limXwind').value=25;localStorage.setItem('tw_limVis',1);localStorage.setItem('tw_limCeil',300);localStorage.setItem('tw_limXwind',25);}
 function timeInput(d){const p=n=>String(n).padStart(2,'0');return `${p(d.getHours())}:${p(d.getMinutes())}`}
 const now=new Date();now.setMinutes(Math.round(now.getMinutes()/5)*5,0,0);
 if(now.getDate()!==new Date().getDate())now.setHours(23,55,0,0); // 23:58 後四捨五入會跳次日 00:00，查詢卻以今天 00:00 計
