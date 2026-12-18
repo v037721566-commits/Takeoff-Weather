@@ -80,8 +80,9 @@ small{color:#9db8c6}
 <button class="sub" id="addBtn">存入機場清單</button>
 </div>
 <div id="results"></div>
-<small>預測資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕；低雲量達 80% 或能見度低於 3 哩的低雲／霧天氣，再以濕度剖面推估取較低者，較保守，霧天不因低雲量低就當無雲幕），僅供參考。官方現況為民航局航空氣象服務網 METAR（台灣 18 機場，含嘉義、花蓮、金門、馬祖與離島）與 aviationweather.gov TAF（危險天氣依 ICAO 顯著天氣定義：雷暴、凍降水／凍霧、中大降水、低吹／吹塵沙雪、塵暴、沙暴、颮、漏斗雲、塵捲風、火山灰，出現即提醒並判不符合；一般霧與輕降水不在此列）（約每 20 分鐘更新，TAF 只有桃園、松山、高雄、清泉崗、台南、台東豐年、澎湖 7 個機場有資料；岡山參考台南、新竹參考桃園、屏東參考高雄、志航參考豐年，側風改用中央氣象署最近監測站即時風＋原機場跑道方向計算）。官方 METAR 每 20 分鐘存檔保留近三天，可回查危險天氣發布是否如同軟體宣告。離線時顯示最後一次查詢結果。</small>
-<div id="version">版本 v28</div>
+<button type="button" class="sub" id="noteToggle">說明</button>
+<small id="note" style="display:none">預測資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕；低雲量達 80% 或能見度低於 3 哩的低雲／霧天氣，再以濕度剖面推估取較低者，較保守，霧天不因低雲量低就當無雲幕），僅供參考。官方現況為民航局航空氣象服務網 METAR（台灣 18 機場，含嘉義、花蓮、金門、馬祖與離島）與 aviationweather.gov TAF（危險天氣依 ICAO 顯著天氣定義：雷暴、凍降水／凍霧、中大降水、低吹／吹塵沙雪、塵暴、沙暴、颮、漏斗雲、塵捲風、火山灰，出現即提醒並判不符合；一般霧與輕降水不在此列）（約每 20 分鐘更新，TAF 只有桃園、松山、高雄、清泉崗、台南、台東豐年、澎湖 7 個機場有資料；岡山參考台南、新竹參考桃園、屏東參考高雄、志航參考豐年，側風改用中央氣象署最近監測站即時風＋原機場跑道方向計算）。官方 METAR 每 20 分鐘存檔保留近三天，可回查危險天氣發布是否如同軟體宣告。離線時顯示最後一次查詢結果。</small>
+<div id="version">版本 v30</div>
 </section>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -257,7 +258,6 @@ function metarLine(a,metar,cwa,limC,limV,limX){
   if(!m)return '<div><small>官方資料：此機場無 METAR 資料</small></div>';
   const t=new Date(m.reportTime);
   const hhmm=isNaN(t)?'':t.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Taipei'});
-  const stale=isNaN(t)||Date.now()-t.getTime()>2*3600e3; // METAR 半小時一報、GitHub 每 20 分鐘抓，超過 2 小時（或時間讀不到）就是更新停了，不能拿舊資料判符合
   const ceilArr=(m.clouds||[]).filter(c=>(c.cover==='BKN'||c.cover==='OVC'||c.cover==='OVX')&&c.base!=null).map(c=>c.base);
   // 原文再掃一次：BKN012CB／OVC020TCU 這種帶 CB/TCU 的雲層，抓取端可能漏掉，漏掉會誤判無雲幕放行
   const rawBody=String(m.rawOb||'').split(/\bRMK\b/)[0];
@@ -289,16 +289,16 @@ function metarLine(a,metar,cwa,limC,limV,limX){
     }else{xw=null;gustX=null;xwNote=cwaStale?`（${ref.cwaName}站 ${esc(s.date||'')} ${esc(s.time||'')} 資料過舊）`:`（${ref.cwaName}站無資料）`;}
   }
   const xMax=xw==null?null:Math.max(xw,gustX==null?xw:gustX);
-  const cOk=isNaN(limC)||ceil==null||ceil>=limC;
-  const vOk=isNaN(limV)||(!isNaN(vis)&&vis>=limV);
-  const xOk=isNaN(limX)||(xMax!=null&&xMax<=limX);
   const danger=dangerWx((m.wxString||'')+' '+rawBody); // wxString 與原文都掃：VCTS／TS 單獨出現時抓取端可能漏記，不能只看 wxString；RMK 之後是備註不掃
-  const ok=cOk&&vOk&&xOk&&!danger.length; // 指定時段內有資料才判斷；時段內無資料直接告知無資料，不因沒更新判不符合
+  // 有測到的條件不過、或危險天氣，才判不符合；要判斷的項目沒資料（例如測站風過舊）就標無資料，不因沒更新判不符合、也不放行
+  const fail=(!isNaN(limC)&&ceil!=null&&ceil<limC)||(!isNaN(limV)&&!isNaN(vis)&&vis<limV)||(!isNaN(limX)&&xMax!=null&&xMax>limX)||danger.length>0;
+  const missing=(!isNaN(limV)&&isNaN(vis))||(!isNaN(limX)&&xMax==null);
+  const verdict=fail?'不符合':missing?'無資料':'符合';
   const refTxt=ref?'（參考'+ref.name+'）':'';
   // 官方現況比照官方資料表格：標題一次、一列一筆
   return `<div>官方資料${refTxt}</div>`+
     `<table><colgroup><col style="width:22%"><col style="width:20%"><col style="width:18%"><col style="width:20%"><col style="width:20%"></colgroup><tr><th>時間</th><th>雲幕</th><th>能見</th><th>側風</th><th>判斷</th></tr>`+
-    `<tr><td>${hhmm}</td><td>${ceil==null?'無':ceil}</td><td>${visTxt}</td><td>${xw==null?'—':xw.toFixed(0)}${gustX!=null&&gustX>xw+1?'('+gustX.toFixed(0)+')':''}</td><td class="${ok?'ok':'bad'}">${ok?'符合':'不符合'}</td></tr></table>`+
+    `<tr><td>${hhmm}</td><td>${ceil==null?'無':ceil}</td><td>${visTxt}</td><td>${xw==null?'—':xw.toFixed(0)}${gustX!=null&&gustX>xw+1?'('+gustX.toFixed(0)+')':''}</td><td class="${verdict==='符合'?'ok':verdict==='不符合'?'bad':''}">${verdict}</td></tr></table>`+
     (xwNote?`<div><small>側風${xwNote}</small></div>`:'')+
     (danger.length?`<div class="bad">⚠ ${hhmm} METAR 危險天氣：${danger.join('、')}，判不符合</div>`:'');
 }
@@ -318,16 +318,20 @@ function histLine(a,hist,from,to,limC,limV,limX){
     const t=new Date(r[0]*60000);
     const hhmm=t.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Taipei'});
     const ceil=r[1],vis=r[2],wdir=r[3],wspd=r[4],wgst=r[5],wx=r[6]||'';
-    const xw=wspd==null?null:(wdir===-1?wspd:(wdir==null?null:xwind(wdir,wspd,a.rwy)));
-    const gustX=wgst==null?null:(wdir===-1?wgst:(wdir==null?null:xwind(wdir,wgst,a.rwy)));
+    // 參考機場的側風要用氣象署測站即時風，存檔裡只有參考機場的風，不能拿來當原機場側風；過去時段側風無存檔、未判斷
+    const xw=ref||wspd==null?null:(wdir===-1?wspd:(wdir==null?null:xwind(wdir,wspd,a.rwy)));
+    const gustX=ref||wgst==null?null:(wdir===-1?wgst:(wdir==null?null:xwind(wdir,wgst,a.rwy)));
     const xMax=xw==null?null:Math.max(xw,gustX==null?xw:gustX);
     const danger=dangerWx(wx);
-    const ok=(isNaN(limC)||ceil==null||ceil>=limC)&&(isNaN(limV)||(vis!=null&&vis>=limV))&&(isNaN(limX)||(xMax!=null&&xMax<=limX))&&!danger.length;
-    rows+=`<tr><td>${hhmm}</td><td>${ceil==null?'無':ceil}</td><td>${vis==null?'—':(vis>=6.21?'6+':vis.toFixed(1))}</td><td>${xw==null?'—':xw.toFixed(0)}${gustX!=null&&gustX>xw+1?'('+gustX.toFixed(0)+')':''}</td><td class="${ok?'ok':'bad'}">${ok?'符合':'不符合'}</td></tr>`;
+    const fail=(!isNaN(limC)&&ceil!=null&&ceil<limC)||(!isNaN(limV)&&vis!=null&&vis<limV)||(!isNaN(limX)&&xMax!=null&&xMax>limX)||danger.length>0;
+    const missing=(!isNaN(limV)&&vis==null)||(!isNaN(limX)&&xMax==null);
+    const verdict=fail?'不符合':missing?'無資料':'符合';
+    rows+=`<tr><td>${hhmm}</td><td>${ceil==null?'無':ceil}</td><td>${vis==null?'—':(vis>=6.21?'6+':vis.toFixed(1))}</td><td>${xw==null?'—':xw.toFixed(0)}${gustX!=null&&gustX>xw+1?'('+gustX.toFixed(0)+')':''}</td><td class="${verdict==='符合'?'ok':verdict==='不符合'?'bad':''}">${verdict}</td></tr>`;
     if(danger.length)dangerLines+=`<div class="bad">⚠ ${hhmm} METAR 危險天氣：${danger.join('、')}，判不符合</div>`;
   }
   return `<div>官方資料${refTxt}</div>`+
-    `<table><colgroup><col style="width:22%"><col style="width:20%"><col style="width:18%"><col style="width:20%"><col style="width:20%"></colgroup><tr><th>時間</th><th>雲幕</th><th>能見</th><th>側風</th><th>判斷</th></tr>${rows}</table>`+dangerLines;
+    `<table><colgroup><col style="width:22%"><col style="width:20%"><col style="width:18%"><col style="width:20%"><col style="width:20%"></colgroup><tr><th>時間</th><th>雲幕</th><th>能見</th><th>側風</th><th>判斷</th></tr>${rows}</table>`+
+    (ref&&!isNaN(limX)?`<div><small>側風無存檔（即時用${ref.cwaName}站），未判斷</small></div>`:'')+dangerLines;
 }
 async function fetchAirport(a){
   const url=`https://api.open-meteo.com/v1/forecast?latitude=${a.lat}&longitude=${a.lng}`+
@@ -337,6 +341,7 @@ async function fetchAirport(a){
   return r.json();
 }
 
+$('noteToggle').onclick=()=>{const n=$('note');const show=n.style.display==='none';n.style.display=show?'':'none';$('noteToggle').textContent=show?'收起說明':'說明';};
 $('query').onclick=async()=>{
   const limC=parseFloat($('limCeil').value),limV=parseFloat($('limVis').value),limX=parseFloat($('limXwind').value);
   const checked=allAirports().filter(a=>selected.has(a.code));
@@ -367,8 +372,19 @@ $('query').onclick=async()=>{
     const mt=m?new Date(m.reportTime).getTime():NaN;
     const latestIn=!isNaN(mt)&&mt>=from.getTime()-30*60000&&mt<=to.getTime();
     const histHas=hist&&(hist[code]||[]).some(r=>Math.abs(r[0]*60000-mt)<60000);
+    if(from.getTime()>nowMs&&!latestIn) // 未來時段本來就沒有官方實測，不要因存檔讀不到講成讀不到
+      return a.code==='RCXY'?'<div><small>官方資料：此機場無 METAR 資料</small></div>'
+        :`<div><small>官方資料${ref?'（參考'+ref.name+'）':''}：此時段無資料</small></div>`;
     let out=histLine(a,hist,from,new Date(Math.min(to.getTime(),nowMs+30*60000)),limC,limV,limX);
-    if(latestIn&&!histHas)out=(out.includes('無資料')||out.includes('讀不到')?'':out)+metarLine(a,metar,cwa,limC,limV,limX);
+    if(latestIn&&!histHas){
+      const latest=metarLine(a,metar,cwa,limC,limV,limX);
+      if(out.includes('此時段無資料')||out.includes('此機場無 METAR')||out.includes('讀不到'))out=latest;
+      else{ // 存檔已有列、最新一報還沒存檔：併進同一張表，標題只顯示一次，不要再出現第二張官方資料表
+        const row=latest.match(/<tr><td>[\s\S]*?<\/tr>/);
+        const notes=latest.split('</table>')[1]||'';
+        out=row?out.replace('</table>',row[0]+'</table>')+notes:out+latest;
+      }
+    }
     return out;
   };
   let html='',success=0;
