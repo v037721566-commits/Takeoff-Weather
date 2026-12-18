@@ -1,4 +1,4 @@
-name: 更新官方 METAR／TAF
+name: 更新官方 METAR／TAF／氣象署測站風／氣象署測站風
 on:
   schedule:
     - cron: "*/20 * * * *"
@@ -44,11 +44,35 @@ jobs:
                   "fcsts": [{k: f.get(k) for k in ("timeFrom", "timeTo", "fcstChange", "wxString")} for f in d.get("fcsts", [])],
               }
           save("taf.json", taf)
+          # 中央氣象署最近監測站即時風（岡山、新竹、屏東、志航側風用）
+          import re
+          WANT = {"C0V66": "64", "C0D67": "10018", "C0V91": "64", "C0SB2": "10014"}
+          COMPASS = {"北": 0, "北北東": 22.5, "東北": 45, "東北東": 67.5, "東": 90, "東南東": 112.5, "東南": 135, "南南東": 157.5, "南": 180, "南南西": 202.5, "西南": 225, "西南西": 247.5, "西": 270, "西北西": 292.5, "西北": 315, "北北西": 337.5}
+          cwa = {}
+          for county in sorted(set(WANT.values())):
+              req = urllib.request.Request(f"https://www.cwa.gov.tw/Data/js/Observe/County/{county}.js", headers={"User-Agent": "Takeoff-Weather CWA fetcher"})
+              txt = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
+              for sid, c in WANT.items():
+                  if c != county:
+                      continue
+                  m = re.search(r"'StationID':'" + sid + r"','Date':'([^']*)','Time':'([^']*)','StationName':\{'C':'([^']*)'.*?'WindDir':\{'C':'([^']*)'.*?'Wind':\{'MS':\{'C':'([^']*)'.*?'Gust':\{'MS':\{'C':'([^']*)'", txt)
+                  if not m:
+                      continue
+                  date, time, name, wdir, wspd, wgst = m.groups()
+                  def num(x):
+                      try:
+                          return float(x)
+                      except Exception:
+                          return None
+                  cwa[sid] = {"name": name, "date": date, "time": time, "wdir": COMPASS.get(wdir), "wdirText": wdir,
+                              "wspdKt": round(num(wspd) * 1.94384, 1) if num(wspd) is not None else None,
+                              "wgstKt": round(num(wgst) * 1.94384, 1) if num(wgst) is not None else None}
+          save("cwa.json", cwa)
           PY
       - name: 有變更才提交
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add metar.json taf.json
-          git diff --cached --quiet || git commit -m "更新官方 METAR／TAF"
+          git add metar.json taf.json cwa.json
+          git diff --cached --quiet || git commit -m "更新官方 METAR／TAF／氣象署測站風"
           git push
