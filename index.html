@@ -10,6 +10,10 @@ header{padding:14px 16px 6px}h1{font-size:32px;margin:0}
 section{padding:10px 16px}label{display:block;margin:10px 0 4px}
 input,select{font-size:22px;padding:10px;border-radius:8px;border:1px solid #4a6b7d;background:#183243;color:#fff;width:100%}
 .row{display:flex;gap:10px}.row>div{flex:1}
+.limit{display:flex;align-items:center;gap:10px;margin:10px 0}
+.limit label{flex:1;margin:0;white-space:nowrap}
+.limit input{width:150px;flex:none}
+button:disabled{opacity:.55}
 button{font-size:24px;padding:14px;border:0;border-radius:10px;background:#2e7d32;color:#fff;width:100%;margin:12px 0;white-space:nowrap}
 button.sub{background:#37474f}
 #status{color:#bcd6e4;min-height:28px}
@@ -26,11 +30,13 @@ small{color:#9db8c6}
 </style></head><body>
 <header><h1>本日起飛天氣</h1><div id="status">填入限制、勾選機場與時段後按查詢</div></header>
 <section>
-<div class="row">
-<div><label>雲幕高至少（MSL 呎）</label><input id="limCeil" type="number" inputmode="numeric" placeholder="例如 1500"></div>
-<div><label>能見度至少（哩）</label><input id="limVis" type="number" inputmode="decimal" step="0.1" placeholder="例如 3"></div>
-<div><label>側風至多（kt）</label><input id="limXwind" type="number" inputmode="numeric" placeholder="例如 15"></div>
-</div>
+<label>限制預設（選了自動填入雲幕高與能見度，也可自己改）</label>
+<select id="preset"><option value="">（自己填）</option></select>
+<div class="row"><div><label>新增預設名稱</label><input id="presetName" placeholder="例如 夜航"></div>
+<div><label>&nbsp;</label><button class="sub" id="presetAdd" style="margin:0">存為預設</button></div></div>
+<div class="limit"><label>雲幕高至少（AGL 呎）</label><input id="limCeil" type="number" inputmode="numeric" placeholder="例如 1500"></div>
+<div class="limit"><label>能見度至少（哩）</label><input id="limVis" type="number" inputmode="decimal" step="0.1" placeholder="例如 3"></div>
+<div class="limit"><label>側風至多（kt，含陣風）</label><input id="limXwind" type="number" inputmode="numeric" placeholder="例如 15"></div>
 <div class="row">
 <div><label>開始時間（今日）</label><input id="from" type="time"></div>
 <div><label>結束時間（今日）</label><input id="to" type="time"></div>
@@ -47,28 +53,32 @@ small{color:#9db8c6}
 </div>
 <div id="results"></div>
 <small>資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕），僅供參考，起飛前請以官方 METAR／TAF 為準。離線時顯示最後一次查詢結果。</small>
-<div id="version">版本 v2</div>
+<div id="version">版本 v3</div>
 </section>
 <script>
 // name, code, lat, lng, elevFt, runwayHeading
 const PRESET=[
 ["桃園","RCTP",25.078,121.233,110,50],["松山","RCSS",25.069,121.552,18,100],
 ["高雄","RCKH",22.577,120.350,31,90],["清泉崗（台中）","RCMQ",24.265,120.621,663,360],
-["台南","RCNN",22.951,120.206,63,180],["嘉義","RCGI",23.462,120.393,82,360],
+["台南","RCNN",22.951,120.206,63,180],["嘉義","RCKU",23.462,120.393,82,360],
 ["花蓮","RCYU",24.023,121.618,52,30],["台東豐年","RCFN",22.755,121.102,143,40],
 ["志航（台東）","RCQS",22.794,121.182,148,40],["新竹","RCPO",24.818,120.939,84,50],
 ["岡山","RCAY",22.780,120.264,74,30],["屏東","RCDC",22.700,120.462,79,270],
-["歸仁","RCLG",22.881,120.290,30,180],["澎湖","RCQC",23.569,119.628,103,200],
+["歸仁","RCXY",22.881,120.290,30,180],["澎湖","RCQC",23.569,119.628,103,200],
 ["金門","RCBS",24.428,118.359,93,60],["馬祖北竿","RCMT",26.224,119.999,41,30],
 ["馬祖南竿","RCFG",26.160,119.958,232,210],["蘭嶼","RCLY",22.028,121.535,45,130],
-["綠島","RCGI2",22.673,121.466,102,170],["恆春","RCKW",22.041,120.730,46,140],
+["綠島","RCGI",22.673,121.466,102,170],["恆春","RCKW",22.041,120.730,46,140],
 ["七美","RCCM",23.210,119.424,48,20],["望安","RCWA",23.367,119.503,115,20]
 ].map(a=>({name:a[0],code:a[1],lat:a[2],lng:a[3],elev:a[4],rwy:a[5]}));
 let custom=[];try{custom=JSON.parse(localStorage.getItem('twAirports')||'[]')}catch(e){}
 const $=id=>document.getElementById(id);
 function allAirports(){return PRESET.concat(custom)}
 function renderAirports(){
-  const sel=JSON.parse(localStorage.getItem('twSel')||'[]');
+  let sel=JSON.parse(localStorage.getItem('twSel')||'[]');
+  if(!localStorage.getItem('twSelV3')){ // v3 修正代碼：舊 RCGI=嘉義→RCKU、RCGI2=綠島→RCGI、RCLG=歸仁→RCXY
+    sel=sel.map(c=>c==='RCGI'?'RCKU':c==='RCGI2'?'RCGI':c==='RCLG'?'RCXY':c);
+    localStorage.setItem('twSel',JSON.stringify(sel));localStorage.setItem('twSelV3','1');
+  }
   $('airports').innerHTML=allAirports().map((a,i)=>
     `<label><input type="checkbox" data-i="${i}" ${sel.includes(a.code)?'checked':''}>${a.name}</label>`).join('');
 }
@@ -77,6 +87,30 @@ renderAirports();
   $(id).value=localStorage.getItem('tw_'+id)||'';
   $(id).addEventListener('change',()=>localStorage.setItem('tw_'+id,$(id).value));
 });
+const PRESETS=[{name:'發動機/飛控',vis:3,ceil:1500},{name:'一般',vis:1,ceil:300}];
+let myPresets=[];try{myPresets=JSON.parse(localStorage.getItem('twPresets')||'[]')}catch(e){}
+function renderPresets(){
+  $('preset').innerHTML='<option value="">（自己填）</option>'+
+    PRESETS.concat(myPresets).map((pr,i)=>`<option value="${i}">${pr.name}：${pr.vis}哩、${pr.ceil}呎</option>`).join('');
+}
+renderPresets();
+$('preset').addEventListener('change',()=>{
+  const pr=PRESETS.concat(myPresets)[+$('preset').value];
+  if(!pr)return;
+  $('limVis').value=pr.vis;$('limCeil').value=pr.ceil;
+  localStorage.setItem('tw_limVis',pr.vis);localStorage.setItem('tw_limCeil',pr.ceil);
+  $('status').textContent='已套用預設「'+pr.name+'」';
+});
+$('presetAdd').onclick=()=>{
+  const name=$('presetName').value.trim();
+  const vis=parseFloat($('limVis').value),ceil=parseFloat($('limCeil').value);
+  if(!name||isNaN(vis)||isNaN(ceil)){$('status').textContent='先填預設名稱、能見度與雲幕高再存';return}
+  myPresets=myPresets.filter(pr=>pr.name!==name);
+  myPresets.push({name,vis,ceil});
+  localStorage.setItem('twPresets',JSON.stringify(myPresets));
+  renderPresets();$('presetName').value='';
+  $('status').textContent='已新增預設「'+name+'」';
+};
 function timeInput(d){const p=n=>String(n).padStart(2,'0');return `${p(d.getHours())}:${p(d.getMinutes())}`}
 const now=new Date();$('from').value=timeInput(now);
 $('to').value=timeInput(new Date(Math.min(new Date(now).setHours(23,59,0,0),now.getTime()+12*3600e3)));
@@ -85,7 +119,8 @@ $('addBtn').onclick=()=>{
   const a={name:$('newName').value.trim(),code:($('newCode').value.trim()||$('newName').value.trim()).toUpperCase(),
     lat:parseFloat($('newLat').value),lng:parseFloat($('newLng').value),
     elev:parseFloat($('newElev').value)||0,rwy:parseFloat($('newRwy').value)||0};
-  if(!a.name||isNaN(a.lat)||isNaN(a.lng)){$('status').textContent='名稱、緯度、經度要填';return}
+  if(!a.name||isNaN(a.lat)||isNaN(a.lng)||$('newRwy').value.trim()===''||isNaN(a.rwy)){$('status').textContent='名稱、緯度、經度、跑道方向要填（跑道方向算側風用）';return}
+  if(a.lat<-90||a.lat>90||a.lng<-180||a.lng>180){$('status').textContent='緯度要在 -90～90、經度要在 -180～180';return}
   custom.push(a);localStorage.setItem('twAirports',JSON.stringify(custom));renderAirports();
   $('status').textContent='已新增 '+a.name;
 };
@@ -105,10 +140,13 @@ $('query').onclick=async()=>{
   const checked=[...document.querySelectorAll('#airports input:checked')].map(c=>allAirports()[+c.dataset.i]);
   localStorage.setItem('twSel',JSON.stringify(checked.map(a=>a.code)));
   if(!checked.length){$('status').textContent='請先勾選機場';return}
+  if(isNaN(limC)&&isNaN(limV)&&isNaN(limX)){$('status').textContent='請先填至少一個起飛限制，不然無法判斷符合與否';return}
   const today=new Date();const mk=v=>{const[h,m]=v.split(':').map(Number);const d=new Date(today);d.setHours(h,m||0,0,0);return d};
   const from=mk($('from').value||'00:00'),to=mk($('to').value||'23:59');
+  if(to<from){$('status').textContent='結束時間比開始時間早，請改一下時段';return}
   $('status').textContent='查詢中…';
-  let html='';
+  $('query').disabled=true;
+  let html='',success=0;
   for(const a of checked){
     try{
       const d=await fetchAirport(a),h=d.hourly;
@@ -120,12 +158,13 @@ $('query').onclick=async()=>{
         const low=h.cloud_cover_low[i];
         let ceil=null;
         if(low!=null&&low>=50&&h.temperature_2m[i]!=null&&h.dew_point_2m[i]!=null)
-          ceil=a.elev+Math.max(0,(h.temperature_2m[i]-h.dew_point_2m[i]))*410; // 雲底以溫度露點差推估
+          ceil=Math.max(0,(h.temperature_2m[i]-h.dew_point_2m[i]))*410; // 雲底以溫度露點差推估
         const xw=(h.wind_direction_10m[i]!=null&&h.wind_speed_10m[i]!=null)?xwind(h.wind_direction_10m[i],h.wind_speed_10m[i],a.rwy):null;
         const gustX=(h.wind_direction_10m[i]!=null&&h.wind_gusts_10m[i]!=null)?xwind(h.wind_direction_10m[i],h.wind_gusts_10m[i],a.rwy):null;
         const cOk=isNaN(limC)||ceil==null||ceil>=limC;
         const vOk=isNaN(limV)||(visMi!=null&&visMi>=limV);
-        const xOk=isNaN(limX)||(xw!=null&&xw<=limX);
+        const xMax=xw==null?null:Math.max(xw,gustX==null?xw:gustX); // 陣風側風也計入限制
+        const xOk=isNaN(limX)||(xMax!=null&&xMax<=limX);
         const ok=cOk&&vOk&&xOk;if(ok)okCount++;
         const fmt=(v,f)=>v==null?'—':f(v);
         rows+=`<tr><td>${h.time[i].slice(5,16).replace('T',' ')}</td>`+
@@ -134,18 +173,28 @@ $('query').onclick=async()=>{
           `<td class="${xOk?'':'bad'}">${fmt(xw,v=>v.toFixed(0))}${gustX!=null&&gustX>xw+1?'（陣風'+gustX.toFixed(0)+'）':''}</td>`+
           `<td class="${ok?'ok':'bad'}">${ok?'符合':'不符合'}</td></tr>`;
       }
+      success++;
       html+=`<div class="card"><h2>${a.name}（${a.code}）</h2><div>指定時段 ${okCount}/${total} 小時符合</div>`+
-        `<table><tr><th>時間</th><th>雲幕高<br>MSL呎</th><th>能見度<br>哩</th><th>側風<br>kt</th><th>判斷</th></tr>${rows||'<tr><td colspan=5>時段內無資料（預報最多 7 天）</td></tr>'}</table></div>`;
+        `<table><tr><th>時間</th><th>雲幕高<br>AGL呎</th><th>能見度<br>哩</th><th>側風<br>kt</th><th>判斷</th></tr>${rows||'<tr><td colspan=5>時段內無資料（預報最多 7 天）</td></tr>'}</table></div>`;
     }catch(e){
       html+=`<div class="card"><h2>${a.name}（${a.code}）</h2><div class="bad">查詢失敗（可能離線）</div></div>`;
     }
   }
+  $('query').disabled=false;
+  if(!success){ // 全部查詢失敗（多半離線）：保留上次結果，不覆蓋
+    const lt=localStorage.getItem('twLastTime');
+    $('status').textContent='查詢失敗（可能離線）'+(localStorage.getItem('twLast')?'，保留最後一次結果'+(lt?'（'+lt+'）':''):'，尚無上次結果');
+    return;
+  }
   $('results').innerHTML=html;
   localStorage.setItem('twLast',html);
-  $('status').textContent='完成 '+new Date().toLocaleString('zh-TW');
+  const nowStr=new Date().toLocaleString('zh-TW');
+  localStorage.setItem('twLastTime',nowStr);
+  const skipped=[isNaN(limC)?'雲幕高':null,isNaN(limV)?'能見度':null,isNaN(limX)?'側風':null].filter(Boolean);
+  $('status').textContent='完成 '+nowStr+(skipped.length?'（未填的'+skipped.join('、')+'未判斷）':'');
 };
 const last=localStorage.getItem('twLast');
-if(last){$('results').innerHTML=last;$('status').textContent='顯示最後一次查詢結果，按查詢更新'}
+if(last){$('results').innerHTML=last;const lt=localStorage.getItem('twLastTime');$('status').textContent='顯示最後一次查詢結果'+(lt?'（'+lt+'）':'')+'，按查詢更新'}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
 let reloaded=false;
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}});
