@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>起飛天氣</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,sans-serif;background:#10222e;color:#eef6fa;font-size:19px}
+header{padding:14px 16px 6px}h1{font-size:26px;margin:0}
+section{padding:10px 16px}label{display:block;margin:10px 0 4px}
+input,select{font-size:19px;padding:10px;border-radius:8px;border:1px solid #4a6b7d;background:#183243;color:#fff;width:100%}
+.row{display:flex;gap:10px}.row>div{flex:1}
+button{font-size:20px;padding:14px;border:0;border-radius:10px;background:#2e7d32;color:#fff;width:100%;margin:12px 0;white-space:nowrap}
+button.sub{background:#37474f}
+#status{color:#bcd6e4;min-height:28px}
+.airports{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.airports label{margin:0;background:#183243;padding:10px;border-radius:8px;display:flex;gap:8px;align-items:center}
+.airports input{width:24px;height:24px}
+.card{background:#183243;border-radius:12px;padding:12px;margin:12px 0}
+.card h2{margin:0 0 8px;font-size:22px}
+table{width:100%;border-collapse:collapse;font-size:17px}
+th,td{padding:6px 4px;text-align:center;border-bottom:1px solid #2c4a5c}
+.ok{color:#7ee787;font-weight:700}.bad{color:#ff8a80;font-weight:700}.na{color:#9db8c6}
+#version{text-align:center;color:#7d99aa;padding:16px}
+small{color:#9db8c6}
+</style></head><body>
+<header><h1>起飛天氣</h1><div id="status">填入限制、勾選機場與時段後按查詢</div></header>
+<section>
+<div class="row">
+<div><label>雲幕高至少（MSL 呎）</label><input id="limCeil" type="number" inputmode="numeric" placeholder="例如 1500"></div>
+<div><label>能見度至少（哩）</label><input id="limVis" type="number" inputmode="decimal" step="0.1" placeholder="例如 3"></div>
+<div><label>側風至多（kt）</label><input id="limXwind" type="number" inputmode="numeric" placeholder="例如 15"></div>
+</div>
+<div class="row">
+<div><label>開始日期時間</label><input id="from" type="datetime-local"></div>
+<div><label>結束日期時間</label><input id="to" type="datetime-local"></div>
+</div>
+<label>機場（可複選）</label>
+<div class="airports" id="airports"></div>
+<button id="query">查詢並判斷</button>
+<button class="sub" id="addToggle">新增機場</button>
+<div id="addBox" style="display:none">
+<div class="row"><div><label>名稱</label><input id="newName"></div><div><label>代碼</label><input id="newCode"></div></div>
+<div class="row"><div><label>緯度</label><input id="newLat" type="number" step="any"></div><div><label>經度</label><input id="newLng" type="number" step="any"></div></div>
+<div class="row"><div><label>機場標高（呎）</label><input id="newElev" type="number"></div><div><label>跑道方向（度）</label><input id="newRwy" type="number"></div></div>
+<button class="sub" id="addBtn">存入機場清單</button>
+</div>
+<div id="results"></div>
+<small>資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕），僅供參考，起飛前請以官方 METAR／TAF 為準。離線時顯示最後一次查詢結果。</small>
+<div id="version">版本 v1</div>
+</section>
+<script>
+// name, code, lat, lng, elevFt, runwayHeading
+const PRESET=[
+["桃園","RCTP",25.078,121.233,110,50],["松山","RCSS",25.069,121.552,18,100],
+["高雄","RCKH",22.577,120.350,31,90],["清泉崗（台中）","RCMQ",24.265,120.621,663,360],
+["台南","RCNN",22.951,120.206,63,180],["嘉義","RCGI",23.462,120.393,82,360],
+["花蓮","RCYU",24.023,121.618,52,30],["台東豐年","RCFN",22.755,121.102,143,40],
+["志航（台東）","RCQS",22.794,121.182,148,40],["新竹","RCPO",24.818,120.939,84,50],
+["岡山","RCAY",22.780,120.264,74,30],["屏東","RCDC",22.700,120.462,79,270],
+["歸仁","RCLG",22.881,120.290,30,180],["澎湖","RCQC",23.569,119.628,103,200],
+["金門","RCBS",24.428,118.359,93,60],["馬祖北竿","RCMT",26.224,119.999,41,30],
+["馬祖南竿","RCFG",26.160,119.958,232,210],["蘭嶼","RCLY",22.028,121.535,45,130],
+["綠島","RCGI2",22.673,121.466,102,170],["恆春","RCKW",22.041,120.730,46,140],
+["七美","RCCM",23.210,119.424,48,20],["望安","RCWA",23.367,119.503,115,20]
+].map(a=>({name:a[0],code:a[1],lat:a[2],lng:a[3],elev:a[4],rwy:a[5]}));
+let custom=[];try{custom=JSON.parse(localStorage.getItem('twAirports')||'[]')}catch(e){}
+const $=id=>document.getElementById(id);
+function allAirports(){return PRESET.concat(custom)}
+function renderAirports(){
+  const sel=JSON.parse(localStorage.getItem('twSel')||'[]');
+  $('airports').innerHTML=allAirports().map((a,i)=>
+    `<label><input type="checkbox" data-i="${i}" ${sel.includes(a.code)?'checked':''}>${a.name}</label>`).join('');
+}
+renderAirports();
+['limCeil','limVis','limXwind'].forEach(id=>{
+  $(id).value=localStorage.getItem('tw_'+id)||'';
+  $(id).addEventListener('change',()=>localStorage.setItem('tw_'+id,$(id).value));
+});
+function localInput(d){const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:00`}
+const now=new Date();$('from').value=localInput(now);$('to').value=localInput(new Date(now.getTime()+12*3600e3));
+$('addToggle').onclick=()=>{$('addBox').style.display=$('addBox').style.display==='none'?'block':'none'};
+$('addBtn').onclick=()=>{
+  const a={name:$('newName').value.trim(),code:($('newCode').value.trim()||$('newName').value.trim()).toUpperCase(),
+    lat:parseFloat($('newLat').value),lng:parseFloat($('newLng').value),
+    elev:parseFloat($('newElev').value)||0,rwy:parseFloat($('newRwy').value)||0};
+  if(!a.name||isNaN(a.lat)||isNaN(a.lng)){$('status').textContent='名稱、緯度、經度要填';return}
+  custom.push(a);localStorage.setItem('twAirports',JSON.stringify(custom));renderAirports();
+  $('status').textContent='已新增 '+a.name;
+};
+function xwind(wdir,wspd,rwy){
+  let d=Math.abs(((wdir-rwy)%360+360)%360);if(d>180)d=360-d;if(d>90)d=180-d;
+  return wspd*Math.sin(d*Math.PI/180);
+}
+async function fetchAirport(a){
+  const url=`https://api.open-meteo.com/v1/forecast?latitude=${a.lat}&longitude=${a.lng}`+
+    `&hourly=visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover_low,temperature_2m,dew_point_2m`+
+    `&wind_speed_unit=kn&timezone=Asia%2FTaipei&forecast_days=7`;
+  const r=await fetch(url);if(!r.ok)throw new Error(r.status);
+  return r.json();
+}
+$('query').onclick=async()=>{
+  const limC=parseFloat($('limCeil').value),limV=parseFloat($('limVis').value),limX=parseFloat($('limXwind').value);
+  const checked=[...document.querySelectorAll('#airports input:checked')].map(c=>allAirports()[+c.dataset.i]);
+  localStorage.setItem('twSel',JSON.stringify(checked.map(a=>a.code)));
+  if(!checked.length){$('status').textContent='請先勾選機場';return}
+  const from=new Date($('from').value),to=new Date($('to').value);
+  $('status').textContent='查詢中…';
+  let html='';
+  for(const a of checked){
+    try{
+      const d=await fetchAirport(a),h=d.hourly;
+      let rows='',okCount=0,total=0;
+      for(let i=0;i<h.time.length;i++){
+        const t=new Date(h.time[i]);if(t<from||t>to)continue;
+        total++;
+        const visMi=h.visibility[i]!=null?h.visibility[i]/1609.34:null;
+        const low=h.cloud_cover_low[i];
+        let ceil=null;
+        if(low!=null&&low>=50&&h.temperature_2m[i]!=null&&h.dew_point_2m[i]!=null)
+          ceil=a.elev+Math.max(0,(h.temperature_2m[i]-h.dew_point_2m[i]))*410; // 雲底以溫度露點差推估
+        const xw=(h.wind_direction_10m[i]!=null&&h.wind_speed_10m[i]!=null)?xwind(h.wind_direction_10m[i],h.wind_speed_10m[i],a.rwy):null;
+        const gustX=(h.wind_direction_10m[i]!=null&&h.wind_gusts_10m[i]!=null)?xwind(h.wind_direction_10m[i],h.wind_gusts_10m[i],a.rwy):null;
+        const cOk=isNaN(limC)||ceil==null||ceil>=limC;
+        const vOk=isNaN(limV)||(visMi!=null&&visMi>=limV);
+        const xOk=isNaN(limX)||(xw!=null&&xw<=limX);
+        const ok=cOk&&vOk&&xOk;if(ok)okCount++;
+        const fmt=(v,f)=>v==null?'—':f(v);
+        rows+=`<tr><td>${h.time[i].slice(5,16).replace('T',' ')}</td>`+
+          `<td class="${cOk?'':'bad'}">${ceil==null?'無雲幕':Math.round(ceil)}</td>`+
+          `<td class="${vOk?'':'bad'}">${fmt(visMi,v=>v.toFixed(1))}</td>`+
+          `<td class="${xOk?'':'bad'}">${fmt(xw,v=>v.toFixed(0))}${gustX!=null&&gustX>xw+1?'（陣風'+gustX.toFixed(0)+'）':''}</td>`+
+          `<td class="${ok?'ok':'bad'}">${ok?'符合':'不符合'}</td></tr>`;
+      }
+      html+=`<div class="card"><h2>${a.name}（${a.code}）</h2><div>指定時段 ${okCount}/${total} 小時符合</div>`+
+        `<table><tr><th>時間</th><th>雲幕高<br>MSL呎</th><th>能見度<br>哩</th><th>側風<br>kt</th><th>判斷</th></tr>${rows||'<tr><td colspan=5>時段內無資料（預報最多 7 天）</td></tr>'}</table></div>`;
+    }catch(e){
+      html+=`<div class="card"><h2>${a.name}（${a.code}）</h2><div class="bad">查詢失敗（可能離線）</div></div>`;
+    }
+  }
+  $('results').innerHTML=html;
+  localStorage.setItem('twLast',html);
+  $('status').textContent='完成 '+new Date().toLocaleString('zh-TW');
+};
+const last=localStorage.getItem('twLast');
+if(last){$('results').innerHTML=last;$('status').textContent='顯示最後一次查詢結果，按查詢更新'}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
+let reloaded=false;
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}});
+</script></body></html>
