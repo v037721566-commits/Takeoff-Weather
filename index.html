@@ -81,7 +81,7 @@ small{color:#9db8c6}
 </div>
 <div id="results"></div>
 <small>預測資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕），僅供參考。官方現況為 aviationweather.gov 的 METAR（約每 20 分鐘更新，只有桃園、松山、高雄、清泉崗、台南、台東豐年、澎湖 7 個機場有資料）。離線時顯示最後一次查詢結果。</small>
-<div id="version">版本 v13</div>
+<div id="version">版本 v14</div>
 </section>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -199,24 +199,36 @@ function xwind(wdir,wspd,rwy){
   return wspd*Math.sin(d*Math.PI/180);
 }
 async function fetchMetar(){
-  try{const r=await fetch('./metar.json?t='+Date.now());if(!r.ok)return null;return await r.json()}catch(e){return null}
+  try{const r=await fetch('./metar.json?t='+Date.now());if(!r.ok)throw new Error(r.status);return await r.json()}
+  catch(e){ // 離線：改讀上次快取的 metar.json（時間會標出來，過舊會提醒），不要誤報無資料
+    try{const c=await caches.match('./metar.json',{ignoreSearch:true});if(c)return await c.json()}catch(e2){}
+    return null;
+  }
 }
 function metarLine(a,metar,limC,limV,limX){
-  const m=metar&&metar.stations?metar.stations[a.code]:null;
+  if(!metar||!metar.stations)return '<div><small>官方現況：讀不到（可能離線）</small></div>';
+  const m=metar.stations[a.code];
   if(!m)return '<div><small>官方現況：此機場無 METAR 資料</small></div>';
   const t=new Date(m.reportTime);
   const hhmm=isNaN(t)?'':t.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Taipei'});
-  const ceilArr=(m.clouds||[]).filter(c=>(c.cover==='BKN'||c.cover==='OVC')&&c.base!=null).map(c=>c.base);
-  const ceil=ceilArr.length?Math.min(...ceilArr):null; // 無 BKN/OVC＝無雲幕
+  const stale=!isNaN(t)&&Date.now()-t.getTime()>2*3600e3; // METAR 半小時一報、GitHub 每 20 分鐘抓，超過 2 小時就是更新停了
+  const ceilArr=(m.clouds||[]).filter(c=>(c.cover==='BKN'||c.cover==='OVC'||c.cover==='OVX')&&c.base!=null).map(c=>c.base);
+  let ceil=ceilArr.length?Math.min(...ceilArr):null; // 無 BKN/OVC＝無雲幕
+  if(ceil==null){ // 天空被霧遮蔽時雲層是 OVX 且無高度，垂直能見度只寫在原文 VVxxx（百呎），那就是雲幕
+    const vv=String(m.rawOb||'').match(/\bVV(\d{3})\b/);
+    if(vv)ceil=parseInt(vv[1],10)*100;
+  }
   const vis=parseFloat(m.visib);
-  const xw=(typeof m.wdir==='number'&&m.wspd!=null)?xwind(m.wdir,m.wspd,a.rwy):null;
-  const gustX=(typeof m.wdir==='number'&&m.wgst!=null)?xwind(m.wdir,m.wgst,a.rwy):null;
+  const visTxt=isNaN(vis)?'—':(String(m.visib).includes('+')?esc(m.visib):vis.toFixed(1));
+  const vrb=m.wdir==='VRB'; // 風向不定：側風以風速全額計（最不利），不要當無資料判不符合
+  const xw=m.wspd==null?null:vrb?m.wspd:(typeof m.wdir==='number'?xwind(m.wdir,m.wspd,a.rwy):null);
+  const gustX=m.wgst==null?null:vrb?m.wgst:(typeof m.wdir==='number'?xwind(m.wdir,m.wgst,a.rwy):null);
   const xMax=xw==null?null:Math.max(xw,gustX==null?xw:gustX);
   const cOk=isNaN(limC)||ceil==null||ceil>=limC;
   const vOk=isNaN(limV)||(!isNaN(vis)&&vis>=limV);
   const xOk=isNaN(limX)||(xMax!=null&&xMax<=limX);
   const ok=cOk&&vOk&&xOk;
-  return `<div>官方現況 ${hhmm}：雲幕 ${ceil==null?'無':ceil}、能見 ${isNaN(vis)?'—':esc(m.visib)}、側風 ${xw==null?'—':xw.toFixed(0)}${gustX!=null&&gustX>xw+1?'('+gustX.toFixed(0)+')':''}　<span class="${ok?'ok':'bad'}">${ok?'符合':'不符合'}</span></div>`;
+  return `<div>官方現況 ${hhmm}${stale?'（資料過舊）':''}：雲幕 ${ceil==null?'無':ceil}、能見 ${visTxt}、側風 ${xw==null?'—':xw.toFixed(0)}${gustX!=null&&gustX>xw+1?'('+gustX.toFixed(0)+')':''}　<span class="${ok?'ok':'bad'}">${ok?'符合':'不符合'}</span></div>`;
 }
 async function fetchAirport(a){
   const url=`https://api.open-meteo.com/v1/forecast?latitude=${a.lat}&longitude=${a.lng}`+
