@@ -71,7 +71,7 @@ small{color:#9db8c6}
 </div>
 <div id="results"></div>
 <small>資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕），僅供參考，起飛前請以官方 METAR／TAF 為準。離線時顯示最後一次查詢結果。</small>
-<div id="version">版本 v8</div>
+<div id="version">版本 v9</div>
 </section>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -165,6 +165,7 @@ $('saveConfirm').onclick=()=>{
 if(localStorage.getItem('tw_limVis')===null&&localStorage.getItem('tw_limCeil')===null){$('limVis').value=1;$('limCeil').value=300;localStorage.setItem('tw_limVis',1);localStorage.setItem('tw_limCeil',300);}
 function timeInput(d){const p=n=>String(n).padStart(2,'0');return `${p(d.getHours())}:${p(d.getMinutes())}`}
 const now=new Date();now.setMinutes(Math.round(now.getMinutes()/5)*5,0,0);
+if(now.getDate()!==new Date().getDate())now.setHours(23,55,0,0); // 23:58 後四捨五入會跳次日 00:00，查詢卻以今天 00:00 計
 $('from').value=timeInput(now);
 $('hours').value=localStorage.getItem('tw_hours')||2;
 $('hours').addEventListener('change',()=>localStorage.setItem('tw_hours',$('hours').value));
@@ -207,9 +208,10 @@ $('query').onclick=async()=>{
   for(const a of checked){
     try{
       const d=await fetchAirport(a),h=d.hourly;
-      let rows='',okCount=0,total=0;
+      let rows='',okCount=0,total=0,nextDay=false;
       for(let i=0;i<h.time.length;i++){
         const t=new Date(h.time[i]);if(t<from||t>to)continue;
+        if(t.getDate()!==from.getDate())nextDay=true; // 跨午夜：時間欄只顯示時:分，要另外標明次日
         total++;
         const visMi=h.visibility[i]!=null?h.visibility[i]/1609.34:null;
         const low=h.cloud_cover_low[i];
@@ -233,7 +235,7 @@ $('query').onclick=async()=>{
           `<td class="${ok?'ok':'bad'}">${ok?'符合':'不符合'}</td></tr>`;
       }
       success++;
-      html+=`<div class="card"><h2>${esc(a.name)}（${esc(a.code)}）</h2>`+
+      html+=`<div class="card"><h2>${esc(a.name)}（${esc(a.code)}）</h2>`+(nextDay?'<div><small>00:00 起為次日</small></div>':'')+
         `<table><colgroup><col style="width:22%"><col style="width:20%"><col style="width:18%"><col style="width:20%"><col style="width:20%"></colgroup><tr><th>時間</th><th>雲幕</th><th>能見</th><th>側風</th><th>判斷</th></tr>${rows||'<tr><td colspan=5>時段內無資料（預報最多 7 天）</td></tr>'}</table></div>`;
     }catch(e){
       html+=`<div class="card"><h2>${esc(a.name)}（${esc(a.code)}）</h2><div class="bad">查詢失敗（可能離線）</div></div>`;
@@ -252,7 +254,11 @@ $('query').onclick=async()=>{
   const skipped=[isNaN(limC)?'雲幕高':null,isNaN(limV)?'能見度':null,isNaN(limX)?'側風':null].filter(Boolean);
   $('status').textContent='完成 '+nowStr+(skipped.length?'（未填的'+skipped.join('、')+'未判斷）':'');
 };
-const last=localStorage.getItem('twLast');
+let last=localStorage.getItem('twLast');
+if(last&&/\d{2}-\d{2}\s\d{2}:\d{2}/.test(last)){ // 舊版結果時間欄含日期（如 12-18 14:00），更新後不要再顯示舊格式
+  localStorage.removeItem('twLast');localStorage.removeItem('twLastTime');last=null;
+  $('status').textContent='已更新，請重新查詢';
+}
 if(last){$('results').innerHTML=last;const lt=localStorage.getItem('twLastTime');$('status').textContent='顯示最後一次查詢結果'+(lt?'（'+lt+'）':'')+'，按查詢更新'}
 $('exportBtn').onclick=async()=>{
   const data={presets:myPresets,airports:custom,selected:[...selected]};
