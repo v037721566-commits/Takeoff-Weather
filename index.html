@@ -80,8 +80,8 @@ small{color:#9db8c6}
 <button class="sub" id="addBtn">存入機場清單</button>
 </div>
 <div id="results"></div>
-<small>預測資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕；低雲量達 80% 或能見度低於 3 哩的低雲／霧天氣，再以濕度剖面推估取較低者，較保守，霧天不因低雲量低就當無雲幕），僅供參考。官方現況與危險天氣為 aviationweather.gov 的 METAR／TAF（TS 雷暴、+RA 大雨、FG 霧、SQ 颮出現即提醒並判不符合）（約每 20 分鐘更新，只有桃園、松山、高雄、清泉崗、台南、台東豐年、澎湖 7 個機場有資料）。離線時顯示最後一次查詢結果。</small>
-<div id="version">版本 v17</div>
+<small>預測資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕；低雲量達 80% 或能見度低於 3 哩的低雲／霧天氣，再以濕度剖面推估取較低者，較保守，霧天不因低雲量低就當無雲幕），僅供參考。官方現況與危險天氣為 aviationweather.gov 的 METAR／TAF（TS 雷暴、+RA 大雨、FG 霧、SQ 颮出現即提醒並判不符合）（約每 20 分鐘更新，只有桃園、松山、高雄、清泉崗、台南、台東豐年、澎湖 7 個機場有資料；岡山參考台南、新竹參考桃園、屏東參考高雄、志航參考豐年，側風改用中央氣象署最近監測站即時風＋原機場跑道方向計算）。離線時顯示最後一次查詢結果。</small>
+<div id="version">版本 v18</div>
 </section>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -198,6 +198,13 @@ function xwind(wdir,wspd,rwy){
   let d=Math.abs(((wdir-rwy)%360+360)%360);if(d>180)d=360-d;if(d>90)d=180-d;
   return wspd*Math.sin(d*Math.PI/180);
 }
+// 無官方 METAR/TAF 的機場：雲幕、能見、危險天氣參考指定機場；側風改用中央氣象署最近監測站即時風＋原機場跑道方向
+const REF={
+  RCAY:{code:'RCNN',name:'台南',cwaId:'C0V66',cwaName:'岡山'},   // 岡山參考台南，側風用高雄岡山站
+  RCPO:{code:'RCTP',name:'桃園',cwaId:'C0D67',cwaName:'海天一線'}, // 新竹參考桃園
+  RCDC:{code:'RCKH',name:'高雄',cwaId:'C0V91',cwaName:'大樹'},   // 屏東參考高雄小港
+  RCQS:{code:'RCFN',name:'豐年',cwaId:'C0SB2',cwaName:'富岡'}    // 志航參考豐年
+};
 async function fetchOfficial(file){
   try{const r=await fetch('./'+file+'?t='+Date.now());if(!r.ok)throw new Error(r.status);return await r.json()}
   catch(e){ // 離線：改讀上次快取（時間會標出來，過舊會提醒），不要誤報無資料
@@ -215,8 +222,9 @@ function dangerWx(wx){
   if(toks.some(t=>t.includes('SQ')))out.push('颮（SQ）');
   return out;
 }
-function tafDanger(a,taf){ // 回傳 TAF 中危險天氣時段 [{from,to,labels}]（epoch 秒）
-  const s=taf&&taf.stations?taf.stations[a.code]:null;
+function tafDanger(a,taf){ // 回傳 TAF 中危險天氣時段 [{from,to,labels}]（epoch 秒）；無官方資料機場看參考機場 TAF
+  const code=REF[a.code]?REF[a.code].code:a.code;
+  const s=taf&&taf.stations?taf.stations[code]:null;
   if(!s||!Array.isArray(s.fcsts))return [];
   return s.fcsts.map(f=>({from:f.timeFrom,to:f.timeTo,labels:dangerWx(f.wxString)}))
     .filter(x=>x.labels.length&&x.from!=null&&x.to!=null);
@@ -225,11 +233,13 @@ function tafDangerLine(a,taf,from,to){
   const ps=tafDanger(a,taf).filter(p=>p.from*1000<to.getTime()&&p.to*1000>from.getTime());
   if(!ps.length)return '';
   const fmt=sec=>new Date(sec*1000).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Taipei'});
-  return ps.map(p=>`<div class="bad">⚠ TAF 危險天氣：${p.labels.join('、')} ${fmt(p.from)}–${fmt(p.to)}，判不符合</div>`).join('');
+  const refTxt=REF[a.code]?'（參考'+REF[a.code].name+'）':'';
+  return ps.map(p=>`<div class="bad">⚠ TAF 危險天氣${refTxt}：${p.labels.join('、')} ${fmt(p.from)}–${fmt(p.to)}，判不符合</div>`).join('');
 }
-function metarLine(a,metar,limC,limV,limX){
+function metarLine(a,metar,cwa,limC,limV,limX){
   if(!metar||!metar.stations)return '<div><small>官方現況：讀不到（可能離線）</small></div>';
-  const m=metar.stations[a.code];
+  const ref=REF[a.code];
+  const m=metar.stations[ref?ref.code:a.code];
   if(!m)return '<div><small>官方現況：此機場無 METAR 資料</small></div>';
   const t=new Date(m.reportTime);
   const hhmm=isNaN(t)?'':t.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Taipei'});
@@ -243,16 +253,26 @@ function metarLine(a,metar,limC,limV,limX){
   const vis=parseFloat(m.visib);
   const visTxt=isNaN(vis)?'—':(String(m.visib).includes('+')?esc(m.visib):vis.toFixed(1));
   const vrb=m.wdir==='VRB'; // 風向不定：側風以風速全額計（最不利），不要當無資料判不符合
-  const xw=m.wspd==null?null:vrb?m.wspd:(typeof m.wdir==='number'?xwind(m.wdir,m.wspd,a.rwy):null);
-  const gustX=m.wgst==null?null:vrb?m.wgst:(typeof m.wdir==='number'?xwind(m.wdir,m.wgst,a.rwy):null);
+  let xw=m.wspd==null?null:vrb?m.wspd:(typeof m.wdir==='number'?xwind(m.wdir,m.wspd,a.rwy):null);
+  let gustX=m.wgst==null?null:vrb?m.wgst:(typeof m.wdir==='number'?xwind(m.wdir,m.wgst,a.rwy):null);
+  let xwNote='';
+  if(ref){ // 參考機場的風不算：側風用氣象署最近監測站即時風＋原機場跑道方向
+    const s=cwa&&cwa.stations?cwa.stations[ref.cwaId]:null;
+    if(s&&s.wdir!=null&&s.wspdKt!=null){
+      xw=xwind(s.wdir,s.wspdKt,a.rwy);
+      gustX=s.wgstKt!=null?xwind(s.wdir,s.wgstKt,a.rwy):null;
+      xwNote=`（${ref.cwaName}站 ${esc(s.time||'')} ${esc(s.wdirText||'')}風）`;
+    }else{xw=null;gustX=null;xwNote=`（${ref.cwaName}站無資料）`;}
+  }
   const xMax=xw==null?null:Math.max(xw,gustX==null?xw:gustX);
   const cOk=isNaN(limC)||ceil==null||ceil>=limC;
   const vOk=isNaN(limV)||(!isNaN(vis)&&vis>=limV);
   const xOk=isNaN(limX)||(xMax!=null&&xMax<=limX);
   const danger=dangerWx(m.wxString||m.rawOb); // METAR 危險天氣一律不符合
   const ok=cOk&&vOk&&xOk&&!danger.length;
-  return `<div>官方現況 ${hhmm}${stale?'（資料過舊）':''}：雲幕 ${ceil==null?'無':ceil}、能見 ${visTxt}、側風 ${xw==null?'—':xw.toFixed(0)}${gustX!=null&&gustX>xw+1?'('+gustX.toFixed(0)+')':''}　<span class="${ok?'ok':'bad'}">${ok?'符合':'不符合'}</span></div>`+
-    (danger.length?`<div class="bad">⚠ METAR 危險天氣：${danger.join('、')}，判不符合</div>`:'');
+  const refTxt=ref?'（參考'+ref.name+'）':'';
+  return `<div>官方現況${refTxt} ${hhmm}${stale?'（資料過舊）':''}：雲幕 ${ceil==null?'無':ceil}、能見 ${visTxt}、側風 ${xw==null?'—':xw.toFixed(0)}${gustX!=null&&gustX>xw+1?'('+gustX.toFixed(0)+')':''}${xwNote}　<span class="${ok?'ok':'bad'}">${ok?'符合':'不符合'}</span></div>`+
+    (danger.length?`<div class="bad">⚠ METAR 危險天氣${refTxt}：${danger.join('、')}，判不符合</div>`:'');
 }
 async function fetchAirport(a){
   const url=`https://api.open-meteo.com/v1/forecast?latitude=${a.lat}&longitude=${a.lng}`+
@@ -276,6 +296,7 @@ $('query').onclick=async()=>{
   $('query').disabled=true;
   const metar=await fetchOfficial('metar.json');
   const taf=await fetchOfficial('taf.json');
+  const cwa=await fetchOfficial('cwa.json');
   let html='',success=0;
   for(const a of checked){
     try{
@@ -320,10 +341,10 @@ $('query').onclick=async()=>{
           `<td class="${ok?'ok':'bad'}">${ok?'符合':'不符合'}</td></tr>`;
       }
       success++;
-      html+=`<div class="card"><h2>${esc(a.name)}（${esc(a.code)}）</h2>`+metarLine(a,metar,limC,limV,limX)+tafDangerLine(a,taf,from,to)+(nextDay?'<div><small>00:00 起為次日</small></div>':'')+
+      html+=`<div class="card"><h2>${esc(a.name)}（${esc(a.code)}）</h2>`+metarLine(a,metar,cwa,limC,limV,limX)+tafDangerLine(a,taf,from,to)+(nextDay?'<div><small>00:00 起為次日</small></div>':'')+
         `<table><colgroup><col style="width:22%"><col style="width:20%"><col style="width:18%"><col style="width:20%"><col style="width:20%"></colgroup><tr><th>時間</th><th>雲幕</th><th>能見</th><th>側風</th><th>判斷</th></tr>${rows||'<tr><td colspan=5>時段內無資料（預報最多 7 天）</td></tr>'}</table></div>`;
     }catch(e){
-      html+=`<div class="card"><h2>${esc(a.name)}（${esc(a.code)}）</h2>`+metarLine(a,metar,limC,limV,limX)+tafDangerLine(a,taf,from,to)+`<div class="bad">預測查詢失敗（可能離線）</div></div>`;
+      html+=`<div class="card"><h2>${esc(a.name)}（${esc(a.code)}）</h2>`+metarLine(a,metar,cwa,limC,limV,limX)+tafDangerLine(a,taf,from,to)+`<div class="bad">預測查詢失敗（可能離線）</div></div>`;
     }
   }
   $('query').disabled=false;
