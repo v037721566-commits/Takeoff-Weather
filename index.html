@@ -10,10 +10,10 @@
 header{padding:14px 16px 6px}h1{font-size:32px;margin:0}
 section{padding:10px 12px;max-width:100%}label{display:block;margin:10px 0 4px}
 input,select{font-size:22px;padding:10px;border-radius:8px;border:1px solid #4a6b7d;background:#183243;color:#fff;width:100%}
-.row{display:flex;gap:10px}.row>div{flex:1}
+.row{display:flex;gap:10px}.row>div{flex:1;min-width:0}input{min-width:0}
 .limit{display:flex;align-items:center;gap:10px;margin:10px 0}
-.limit label{flex:1;margin:0;white-space:nowrap}
-.limit input{width:150px;flex:none}
+.limit label{flex:1;margin:0;min-width:0}
+.limit input{width:120px;flex:none}
 button:disabled{opacity:.55}
 button{font-size:24px;padding:14px;border:0;border-radius:10px;background:#2e7d32;color:#fff;width:100%;margin:12px 0;white-space:nowrap}
 button.sub{background:#37474f}
@@ -33,24 +33,34 @@ small{color:#9db8c6}
 </style></head><body>
 <header><h1>預測起飛條件</h1><div id="status"></div></header>
 <section>
-<label>起飛條件</label>
-<div class="presetRow">
-<button type="button" data-preset="custom">自設</button>
-<button type="button" data-preset="general">一般</button>
-<button type="button" data-preset="engine">發動機/安控/出廠</button>
-</div>
-<div class="limit"><label>雲幕高至少（AGL 呎）</label><input id="limCeil" type="number" inputmode="numeric" placeholder="例如 1500"></div>
-<div class="limit"><label>能見度至少（哩）</label><input id="limVis" type="number" inputmode="decimal" step="0.1" placeholder="例如 3"></div>
-<div class="limit"><label>側風至多（kt，含陣風）</label><input id="limXwind" type="number" inputmode="numeric" placeholder="例如 15"></div>
+<label>天氣條件</label>
 <div class="row">
-<div><label>開始時間（今日）</label><input id="from" type="time"></div>
-<div><label>結束時間（今日）</label><input id="to" type="time"></div>
+<div><button type="button" class="sub" id="loadBtn" style="margin:6px 0">載入</button></div>
+<div><button type="button" class="sub" id="saveBtn" style="margin:6px 0">存檔</button></div>
 </div>
-<label>機場（點地圖上的點勾選，可放大縮小）</label>
+<div id="loadBox" style="display:none"></div>
+<div id="saveBox" style="display:none">
+<div class="row"><div><input id="saveName" placeholder="條件名稱"></div>
+<div><button type="button" id="saveConfirm" style="margin:0">存入</button></div></div>
+</div>
+<div class="limit"><label>雲幕高 AGL呎 ≥</label><input id="limCeil" type="number" inputmode="numeric" placeholder="例如 1500"></div>
+<div class="limit"><label>能見度 哩 ≥</label><input id="limVis" type="number" inputmode="decimal" step="0.1" placeholder="例如 3"></div>
+<div class="limit"><label>側風 kt ≤</label><input id="limXwind" type="number" inputmode="numeric" placeholder="例如 15"></div>
+<label>預計起飛時間</label>
+<div class="row">
+<div><label>時段（時:分）</label><input id="from" type="time" step="300"></div>
+<div><label>區間（小時內）</label><input id="hours" type="number" inputmode="numeric" min="1" max="24" value="2"></div>
+</div>
+<label>點地圖上機場</label>
 <div id="map"></div>
 <div id="selText"></div>
 <button id="query">查詢並判斷</button>
 <button class="sub" id="addToggle">新增機場</button>
+<div class="row">
+<div><button class="sub" id="exportBtn" style="margin:6px 0">匯出資料庫</button></div>
+<div><button class="sub" id="importBtn" style="margin:6px 0">匯入資料庫</button></div>
+</div>
+<input type="file" id="importFile" accept=".json,application/json" style="display:none">
 <div id="addBox" style="display:none">
 <div class="row"><div><label>名稱</label><input id="newName"></div><div><label>代碼</label><input id="newCode"></div></div>
 <div class="row"><div><label>緯度</label><input id="newLat" type="number" step="any"></div><div><label>經度</label><input id="newLng" type="number" step="any"></div></div>
@@ -59,7 +69,7 @@ small{color:#9db8c6}
 </div>
 <div id="results"></div>
 <small>資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕），僅供參考，起飛前請以官方 METAR／TAF 為準。離線時顯示最後一次查詢結果。</small>
-<div id="version">版本 v5</div>
+<div id="version">版本 v6</div>
 </section>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -106,23 +116,43 @@ renderAirports();
   $(id).value=localStorage.getItem('tw_'+id)||'';
   $(id).addEventListener('change',()=>localStorage.setItem('tw_'+id,$(id).value));
 });
-const PRESETS={general:{vis:1,ceil:300},engine:{vis:3,ceil:1500}};
-function applyPreset(key,announce){
-  document.querySelectorAll('[data-preset]').forEach(b=>b.classList.toggle('on',b.dataset.preset===key));
-  localStorage.setItem('twPresetChoice',key);
-  const pr=PRESETS[key];
-  if(pr){$('limVis').value=pr.vis;$('limCeil').value=pr.ceil;
-    localStorage.setItem('tw_limVis',pr.vis);localStorage.setItem('tw_limCeil',pr.ceil);}
+const PRESETS=[{name:'自設'},{name:'一般',vis:1,ceil:300},{name:'發動機/安控/出廠',vis:3,ceil:1500}];
+let myPresets=[];try{myPresets=JSON.parse(localStorage.getItem('twPresets')||'[]')}catch(e){}
+function allPresets(){return PRESETS.concat(myPresets)}
+function renderLoad(){
+  $('loadBox').innerHTML=allPresets().map((pr,i)=>
+    `<button type="button" class="sub" data-load="${i}" style="margin:4px 0">${pr.name}${pr.vis!=null?'：'+pr.vis+'哩、'+pr.ceil+'呎':''}</button>`).join('');
+  document.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{
+    const pr=allPresets()[+b.dataset.load];
+    if(pr.vis!=null){$('limVis').value=pr.vis;$('limCeil').value=pr.ceil;
+      if(pr.xwind!=null)$('limXwind').value=pr.xwind;
+      localStorage.setItem('tw_limVis',pr.vis);localStorage.setItem('tw_limCeil',pr.ceil);
+      if(pr.xwind!=null)localStorage.setItem('tw_limXwind',pr.xwind);}
+    $('loadBox').style.display='none';
+    $('status').textContent='已載入「'+pr.name+'」';
+  });
 }
-document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>applyPreset(b.dataset.preset));
-applyPreset(localStorage.getItem('twPresetChoice')||'general');
-['limVis','limCeil'].forEach(id=>$(id).addEventListener('input',()=>{
-  document.querySelectorAll('[data-preset]').forEach(b=>b.classList.toggle('on',b.dataset.preset==='custom'));
-  localStorage.setItem('twPresetChoice','custom');
-}));
+$('loadBtn').onclick=()=>{renderLoad();
+  $('loadBox').style.display=$('loadBox').style.display==='none'?'block':'none';};
+$('saveBtn').onclick=()=>{
+  $('saveBox').style.display=$('saveBox').style.display==='none'?'block':'none';};
+$('saveConfirm').onclick=()=>{
+  const name=$('saveName').value.trim();
+  const vis=parseFloat($('limVis').value),ceil=parseFloat($('limCeil').value),xwind=parseFloat($('limXwind').value);
+  if(!name||isNaN(vis)||isNaN(ceil)){$('status').textContent='先填名稱、雲幕高與能見度再存檔';return}
+  myPresets=myPresets.filter(pr=>pr.name!==name);
+  myPresets.push({name,vis,ceil,xwind:isNaN(xwind)?null:xwind});
+  localStorage.setItem('twPresets',JSON.stringify(myPresets));
+  $('saveBox').style.display='none';$('saveName').value='';
+  $('status').textContent='已存檔「'+name+'」，可在載入選用';
+};
+// 預設一般
+if(!localStorage.getItem('tw_limVis')){$('limVis').value=1;$('limCeil').value=300;}
 function timeInput(d){const p=n=>String(n).padStart(2,'0');return `${p(d.getHours())}:${p(d.getMinutes())}`}
-const now=new Date();$('from').value=timeInput(now);
-$('to').value=timeInput(new Date(Math.min(new Date(now).setHours(23,59,0,0),now.getTime()+12*3600e3)));
+const now=new Date();now.setMinutes(Math.round(now.getMinutes()/5)*5,0,0);
+$('from').value=timeInput(now);
+$('hours').value=localStorage.getItem('tw_hours')||2;
+$('hours').addEventListener('change',()=>localStorage.setItem('tw_hours',$('hours').value));
 $('addToggle').onclick=()=>{$('addBox').style.display=$('addBox').style.display==='none'?'block':'none'};
 $('addBtn').onclick=()=>{
   const a={name:$('newName').value.trim(),code:($('newCode').value.trim()||$('newName').value.trim()).toUpperCase(),
@@ -151,8 +181,9 @@ $('query').onclick=async()=>{
   if(!checked.length){$('status').textContent='請先勾選機場';return}
   if(isNaN(limC)&&isNaN(limV)&&isNaN(limX)){$('status').textContent='請先填至少一個起飛限制，不然無法判斷符合與否';return}
   const today=new Date();const mk=v=>{const[h,m]=v.split(':').map(Number);const d=new Date(today);d.setHours(h,m||0,0,0);return d};
-  const from=mk($('from').value||'00:00'),to=mk($('to').value||'23:59');
-  if(to<from){$('status').textContent='結束時間比開始時間早，請改一下時段';return}
+  const from=mk($('from').value||'00:00');
+  const hrs=Math.max(1,parseFloat($('hours').value)||1);
+  const to=new Date(from.getTime()+hrs*3600e3);
   from.setMinutes(0,0,0); // 逐小時資料：開始時間在該小時內也要包含該小時（例如 08:25 查詢要看得到 08:00 那列）
   $('status').textContent='查詢中…';
   $('query').disabled=true;
@@ -186,8 +217,8 @@ $('query').onclick=async()=>{
           `<td class="${ok?'ok':'bad'}">${ok?'符合':'不符合'}</td></tr>`;
       }
       success++;
-      html+=`<div class="card"><h2>${a.name}（${a.code}）</h2><div>指定時段 ${okCount}/${total} 小時符合</div>`+
-        `<table><tr><th>時間</th><th>雲幕高<br>AGL呎</th><th>能見度<br>哩</th><th>側風<br>kt</th><th>判斷</th></tr>${rows||'<tr><td colspan=5>時段內無資料（預報最多 7 天）</td></tr>'}</table></div>`;
+      html+=`<div class="card"><h2>${a.name}（${a.code}）</h2>`+
+        `<table><tr><th>時間</th><th>雲幕</th><th>能見</th><th>側風</th><th>判斷</th></tr>${rows||'<tr><td colspan=5>時段內無資料（預報最多 7 天）</td></tr>'}</table></div>`;
     }catch(e){
       html+=`<div class="card"><h2>${a.name}（${a.code}）</h2><div class="bad">查詢失敗（可能離線）</div></div>`;
     }
@@ -207,7 +238,59 @@ $('query').onclick=async()=>{
 };
 const last=localStorage.getItem('twLast');
 if(last){$('results').innerHTML=last;const lt=localStorage.getItem('twLastTime');$('status').textContent='顯示最後一次查詢結果'+(lt?'（'+lt+'）':'')+'，按查詢更新'}
+$('exportBtn').onclick=async()=>{
+  const data={presets:myPresets,airports:custom,selected:[...selected]};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const file=new File([blob],'天氣條件機場資料庫.json',{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='天氣條件機場資料庫.json';a.click();URL.revokeObjectURL(a.href);
+};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const data=JSON.parse(await f.text());
+    if(Array.isArray(data.presets))data.presets.forEach(pr=>{
+      if(pr&&pr.name&&!myPresets.some(x=>x.name===pr.name))myPresets.push(pr);});
+    if(Array.isArray(data.airports))data.airports.forEach(a=>{
+      if(a&&a.code&&!custom.some(x=>x.code===a.code)&&!PRESET.some(x=>x.code===a.code))custom.push(a);});
+    localStorage.setItem('twPresets',JSON.stringify(myPresets));
+    localStorage.setItem('twAirports',JSON.stringify(custom));
+    renderAirports();
+    $('status').textContent='匯入完成（重複項目已略過）';
+  }catch(err){$('status').textContent='匯入失敗，檔案格式不對'}
+  e.target.value='';
+});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
 let reloaded=false;
+$('exportBtn').onclick=async()=>{
+  const data={presets:myPresets,airports:custom,selected:[...selected]};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const file=new File([blob],'天氣條件機場資料庫.json',{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='天氣條件機場資料庫.json';a.click();URL.revokeObjectURL(a.href);
+};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const data=JSON.parse(await f.text());
+    if(Array.isArray(data.presets))data.presets.forEach(pr=>{
+      if(pr&&pr.name&&!myPresets.some(x=>x.name===pr.name))myPresets.push(pr);});
+    if(Array.isArray(data.airports))data.airports.forEach(a=>{
+      if(a&&a.code&&!custom.some(x=>x.code===a.code)&&!PRESET.some(x=>x.code===a.code))custom.push(a);});
+    localStorage.setItem('twPresets',JSON.stringify(myPresets));
+    localStorage.setItem('twAirports',JSON.stringify(custom));
+    renderAirports();
+    $('status').textContent='匯入完成（重複項目已略過）';
+  }catch(err){$('status').textContent='匯入失敗，檔案格式不對'}
+  e.target.value='';
+});
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}});
 </script></body></html>
