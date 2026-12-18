@@ -80,8 +80,8 @@ small{color:#9db8c6}
 <button class="sub" id="addBtn">存入機場清單</button>
 </div>
 <div id="results"></div>
-<small>預測資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕；低雲量達 80% 或能見度低於 3 哩的低雲／霧天氣，再以濕度剖面推估取較低者，較保守），僅供參考。官方現況為 aviationweather.gov 的 METAR（約每 20 分鐘更新，只有桃園、松山、高雄、清泉崗、台南、台東豐年、澎湖 7 個機場有資料）。離線時顯示最後一次查詢結果。</small>
-<div id="version">版本 v15</div>
+<small>預測資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕；低雲量達 80% 或能見度低於 3 哩的低雲／霧天氣，再以濕度剖面推估取較低者，較保守，霧天不因低雲量低就當無雲幕），僅供參考。官方現況與危險天氣為 aviationweather.gov 的 METAR／TAF（TS 雷暴、+RA 大雨、FG 霧、SQ 颮出現即提醒並判不符合）（約每 20 分鐘更新，只有桃園、松山、高雄、清泉崗、台南、台東豐年、澎湖 7 個機場有資料）。離線時顯示最後一次查詢結果。</small>
+<div id="version">版本 v17</div>
 </section>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -198,12 +198,34 @@ function xwind(wdir,wspd,rwy){
   let d=Math.abs(((wdir-rwy)%360+360)%360);if(d>180)d=360-d;if(d>90)d=180-d;
   return wspd*Math.sin(d*Math.PI/180);
 }
-async function fetchMetar(){
-  try{const r=await fetch('./metar.json?t='+Date.now());if(!r.ok)throw new Error(r.status);return await r.json()}
-  catch(e){ // 離線：改讀上次快取的 metar.json（時間會標出來，過舊會提醒），不要誤報無資料
-    try{const c=await caches.match('./metar.json',{ignoreSearch:true});if(c)return await c.json()}catch(e2){}
+async function fetchOfficial(file){
+  try{const r=await fetch('./'+file+'?t='+Date.now());if(!r.ok)throw new Error(r.status);return await r.json()}
+  catch(e){ // 離線：改讀上次快取（時間會標出來，過舊會提醒），不要誤報無資料
+    try{const c=await caches.match('./'+file,{ignoreSearch:true});if(c)return await c.json()}catch(e2){}
     return null;
   }
+}
+// 危險天氣：TS 雷暴、+RA 大雨、FG 霧、SQ 颮（電碼中出現即算，含 TSRA、VCTS、FZFG 等組合）
+function dangerWx(wx){
+  const toks=String(wx||'').toUpperCase().split(/\s+/).filter(Boolean);
+  const out=[];
+  if(toks.some(t=>t.includes('TS')))out.push('雷暴（TS）');
+  if(toks.some(t=>t.startsWith('+')&&t.includes('RA')))out.push('大雨（+RA）');
+  if(toks.some(t=>t.includes('FG')))out.push('霧（FG）');
+  if(toks.some(t=>t.includes('SQ')))out.push('颮（SQ）');
+  return out;
+}
+function tafDanger(a,taf){ // 回傳 TAF 中危險天氣時段 [{from,to,labels}]（epoch 秒）
+  const s=taf&&taf.stations?taf.stations[a.code]:null;
+  if(!s||!Array.isArray(s.fcsts))return [];
+  return s.fcsts.map(f=>({from:f.timeFrom,to:f.timeTo,labels:dangerWx(f.wxString)}))
+    .filter(x=>x.labels.length&&x.from!=null&&x.to!=null);
+}
+function tafDangerLine(a,taf,from,to){
+  const ps=tafDanger(a,taf).filter(p=>p.from*1000<to.getTime()&&p.to*1000>from.getTime());
+  if(!ps.length)return '';
+  const fmt=sec=>new Date(sec*1000).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Taipei'});
+  return ps.map(p=>`<div class="bad">⚠ TAF 危險天氣：${p.labels.join('、')} ${fmt(p.from)}–${fmt(p.to)}，判不符合</div>`).join('');
 }
 function metarLine(a,metar,limC,limV,limX){
   if(!metar||!metar.stations)return '<div><small>官方現況：讀不到（可能離線）</small></div>';
@@ -227,8 +249,10 @@ function metarLine(a,metar,limC,limV,limX){
   const cOk=isNaN(limC)||ceil==null||ceil>=limC;
   const vOk=isNaN(limV)||(!isNaN(vis)&&vis>=limV);
   const xOk=isNaN(limX)||(xMax!=null&&xMax<=limX);
-  const ok=cOk&&vOk&&xOk;
-  return `<div>官方現況 ${hhmm}${stale?'（資料過舊）':''}：雲幕 ${ceil==null?'無':ceil}、能見 ${visTxt}、側風 ${xw==null?'—':xw.toFixed(0)}${gustX!=null&&gustX>xw+1?'('+gustX.toFixed(0)+')':''}　<span class="${ok?'ok':'bad'}">${ok?'符合':'不符合'}</span></div>`;
+  const danger=dangerWx(m.wxString||m.rawOb); // METAR 危險天氣一律不符合
+  const ok=cOk&&vOk&&xOk&&!danger.length;
+  return `<div>官方現況 ${hhmm}${stale?'（資料過舊）':''}：雲幕 ${ceil==null?'無':ceil}、能見 ${visTxt}、側風 ${xw==null?'—':xw.toFixed(0)}${gustX!=null&&gustX>xw+1?'('+gustX.toFixed(0)+')':''}　<span class="${ok?'ok':'bad'}">${ok?'符合':'不符合'}</span></div>`+
+    (danger.length?`<div class="bad">⚠ METAR 危險天氣：${danger.join('、')}，判不符合</div>`:'');
 }
 async function fetchAirport(a){
   const url=`https://api.open-meteo.com/v1/forecast?latitude=${a.lat}&longitude=${a.lng}`+
@@ -250,7 +274,8 @@ $('query').onclick=async()=>{
   from.setMinutes(0,0,0); // 逐小時資料：開始時間在該小時內也要包含該小時（例如 08:25 查詢要看得到 08:00 那列）
   $('status').textContent='查詢中…';
   $('query').disabled=true;
-  const metar=await fetchMetar();
+  const metar=await fetchOfficial('metar.json');
+  const taf=await fetchOfficial('taf.json');
   let html='',success=0;
   for(const a of checked){
     try{
@@ -263,16 +288,18 @@ $('query').onclick=async()=>{
         const visMi=h.visibility[i]!=null?h.visibility[i]/1609.34:null;
         const low=h.cloud_cover_low[i];
         let ceil=null,noCeil=false;
-        if(low!=null&&low<50)noCeil=true; // 低雲量不足 50%：視為無雲幕
-        else if(low!=null&&h.temperature_2m[i]!=null&&h.dew_point_2m[i]!=null){
-          ceil=Math.max(0,(h.temperature_2m[i]-h.dew_point_2m[i]))*410; // 雲底以溫度露點差推估（AGL）
-          // 低雲／霧天氣（低雲量達 80% 或能見度低於 3 哩）取保守：再以濕度剖面推估，兩者取較低
+        const foggy=(low!=null&&low>=80)||(visMi!=null&&visMi<3); // 低雲／霧天氣取保守
+        if(low!=null&&low<50&&!foggy)noCeil=true; // 低雲量不足 50% 且非霧天：視為無雲幕（霧天不可因低雲量低就當無雲幕放行）
+        else if((low!=null&&low>=50)||foggy){
+          if(h.temperature_2m[i]!=null&&h.dew_point_2m[i]!=null)
+            ceil=Math.max(0,(h.temperature_2m[i]-h.dew_point_2m[i]))*410; // 雲底以溫度露點差推估（AGL）
+          // 低雲／霧天氣再以濕度剖面推估，兩者取較低
           // 濕度法：最低一層相對濕度達 95% 的高度（MSL）減機場標高＝雲幕 AGL
-          if(low>=80||(visMi!=null&&visMi<3)){
+          if(foggy){
             for(const p of [1000,975,950,925,900]){
               const rh=h['relative_humidity_'+p+'hPa']?h['relative_humidity_'+p+'hPa'][i]:null;
               const gh=h['geopotential_height_'+p+'hPa']?h['geopotential_height_'+p+'hPa'][i]:null;
-              if(rh!=null&&gh!=null&&rh>=95){ceil=Math.min(ceil,Math.max(0,gh*3.281-(a.elev||0)));break}
+              if(rh!=null&&gh!=null&&rh>=95){const hum=Math.max(0,gh*3.281-(a.elev||0));ceil=ceil==null?hum:Math.min(ceil,hum);break}
             }
           }
         }
@@ -283,7 +310,8 @@ $('query').onclick=async()=>{
         const vOk=isNaN(limV)||(visMi!=null&&visMi>=limV);
         const xMax=xw==null?null:Math.max(xw,gustX==null?xw:gustX); // 陣風側風也計入限制
         const xOk=isNaN(limX)||(xMax!=null&&xMax<=limX);
-        const ok=cOk&&vOk&&xOk;if(ok)okCount++;
+        const tafBad=tafDanger(a,taf).some(p=>p.from*1000<t.getTime()+3600e3&&p.to*1000>t.getTime()); // TAF 危險天氣時段內一律不符合
+        const ok=cOk&&vOk&&xOk&&!tafBad;if(ok)okCount++;
         const fmt=(v,f)=>v==null?'—':f(v);
         rows+=`<tr><td>${h.time[i].slice(11,16)}</td>`+
           `<td class="${cOk?'':'bad'}">${noCeil?'無':ceil==null?'無資料':Math.round(ceil)}</td>`+
@@ -292,10 +320,10 @@ $('query').onclick=async()=>{
           `<td class="${ok?'ok':'bad'}">${ok?'符合':'不符合'}</td></tr>`;
       }
       success++;
-      html+=`<div class="card"><h2>${esc(a.name)}（${esc(a.code)}）</h2>`+metarLine(a,metar,limC,limV,limX)+(nextDay?'<div><small>00:00 起為次日</small></div>':'')+
+      html+=`<div class="card"><h2>${esc(a.name)}（${esc(a.code)}）</h2>`+metarLine(a,metar,limC,limV,limX)+tafDangerLine(a,taf,from,to)+(nextDay?'<div><small>00:00 起為次日</small></div>':'')+
         `<table><colgroup><col style="width:22%"><col style="width:20%"><col style="width:18%"><col style="width:20%"><col style="width:20%"></colgroup><tr><th>時間</th><th>雲幕</th><th>能見</th><th>側風</th><th>判斷</th></tr>${rows||'<tr><td colspan=5>時段內無資料（預報最多 7 天）</td></tr>'}</table></div>`;
     }catch(e){
-      html+=`<div class="card"><h2>${esc(a.name)}（${esc(a.code)}）</h2>`+metarLine(a,metar,limC,limV,limX)+`<div class="bad">預測查詢失敗（可能離線）</div></div>`;
+      html+=`<div class="card"><h2>${esc(a.name)}（${esc(a.code)}）</h2>`+metarLine(a,metar,limC,limV,limX)+tafDangerLine(a,taf,from,to)+`<div class="bad">預測查詢失敗（可能離線）</div></div>`;
     }
   }
   $('query').disabled=false;
@@ -305,14 +333,14 @@ $('query').onclick=async()=>{
     return;
   }
   $('results').innerHTML=html;
-  localStorage.setItem('twLast',html);
+  localStorage.setItem('twLast',html);localStorage.setItem('twLastVer','v16');
   const nowStr=new Date().toLocaleString('zh-TW');
   localStorage.setItem('twLastTime',nowStr);
   const skipped=[isNaN(limC)?'雲幕高':null,isNaN(limV)?'能見度':null,isNaN(limX)?'側風':null].filter(Boolean);
   $('status').textContent='完成 '+nowStr+(skipped.length?'（未填的'+skipped.join('、')+'未判斷）':'');
 };
 let last=localStorage.getItem('twLast');
-if(last&&/\d{2}-\d{2}\s\d{2}:\d{2}/.test(last)){ // 舊版結果時間欄含日期（如 12-18 14:00），更新後不要再顯示舊格式
+if(last&&(/\d{2}-\d{2}\s\d{2}:\d{2}/.test(last)||localStorage.getItem('twLastVer')!=='v16')){ // 舊版結果（含舊判斷規則算出的）更新後不要再顯示，免得誤以為是新版判斷
   localStorage.removeItem('twLast');localStorage.removeItem('twLastTime');last=null;
   $('status').textContent='已更新，請重新查詢';
 }
