@@ -80,8 +80,8 @@ small{color:#9db8c6}
 <button class="sub" id="addBtn">存入機場清單</button>
 </div>
 <div id="results"></div>
-<small>資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕），僅供參考，起飛前請以官方 METAR／TAF 為準。離線時顯示最後一次查詢結果。</small>
-<div id="version">版本 v12</div>
+<small>預測資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕），僅供參考。官方現況為 aviationweather.gov 的 METAR（約每 20 分鐘更新，只有桃園、松山、高雄、清泉崗、台南、台東豐年、澎湖 7 個機場有資料）。離線時顯示最後一次查詢結果。</small>
+<div id="version">版本 v13</div>
 </section>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -198,6 +198,26 @@ function xwind(wdir,wspd,rwy){
   let d=Math.abs(((wdir-rwy)%360+360)%360);if(d>180)d=360-d;if(d>90)d=180-d;
   return wspd*Math.sin(d*Math.PI/180);
 }
+async function fetchMetar(){
+  try{const r=await fetch('./metar.json?t='+Date.now());if(!r.ok)return null;return await r.json()}catch(e){return null}
+}
+function metarLine(a,metar,limC,limV,limX){
+  const m=metar&&metar.stations?metar.stations[a.code]:null;
+  if(!m)return '<div><small>官方現況：此機場無 METAR 資料</small></div>';
+  const t=new Date(m.reportTime);
+  const hhmm=isNaN(t)?'':t.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Taipei'});
+  const ceilArr=(m.clouds||[]).filter(c=>(c.cover==='BKN'||c.cover==='OVC')&&c.base!=null).map(c=>c.base);
+  const ceil=ceilArr.length?Math.min(...ceilArr):null; // 無 BKN/OVC＝無雲幕
+  const vis=parseFloat(m.visib);
+  const xw=(typeof m.wdir==='number'&&m.wspd!=null)?xwind(m.wdir,m.wspd,a.rwy):null;
+  const gustX=(typeof m.wdir==='number'&&m.wgst!=null)?xwind(m.wdir,m.wgst,a.rwy):null;
+  const xMax=xw==null?null:Math.max(xw,gustX==null?xw:gustX);
+  const cOk=isNaN(limC)||ceil==null||ceil>=limC;
+  const vOk=isNaN(limV)||(!isNaN(vis)&&vis>=limV);
+  const xOk=isNaN(limX)||(xMax!=null&&xMax<=limX);
+  const ok=cOk&&vOk&&xOk;
+  return `<div>官方現況 ${hhmm}：雲幕 ${ceil==null?'無':ceil}、能見 ${isNaN(vis)?'—':esc(m.visib)}、側風 ${xw==null?'—':xw.toFixed(0)}${gustX!=null&&gustX>xw+1?'('+gustX.toFixed(0)+')':''}　<span class="${ok?'ok':'bad'}">${ok?'符合':'不符合'}</span></div>`;
+}
 async function fetchAirport(a){
   const url=`https://api.open-meteo.com/v1/forecast?latitude=${a.lat}&longitude=${a.lng}`+
     `&hourly=visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover_low,temperature_2m,dew_point_2m`+
@@ -218,6 +238,7 @@ $('query').onclick=async()=>{
   from.setMinutes(0,0,0); // 逐小時資料：開始時間在該小時內也要包含該小時（例如 08:25 查詢要看得到 08:00 那列）
   $('status').textContent='查詢中…';
   $('query').disabled=true;
+  const metar=await fetchMetar();
   let html='',success=0;
   for(const a of checked){
     try{
@@ -249,10 +270,10 @@ $('query').onclick=async()=>{
           `<td class="${ok?'ok':'bad'}">${ok?'符合':'不符合'}</td></tr>`;
       }
       success++;
-      html+=`<div class="card"><h2>${esc(a.name)}（${esc(a.code)}）</h2>`+(nextDay?'<div><small>00:00 起為次日</small></div>':'')+
+      html+=`<div class="card"><h2>${esc(a.name)}（${esc(a.code)}）</h2>`+metarLine(a,metar,limC,limV,limX)+(nextDay?'<div><small>00:00 起為次日</small></div>':'')+
         `<table><colgroup><col style="width:22%"><col style="width:20%"><col style="width:18%"><col style="width:20%"><col style="width:20%"></colgroup><tr><th>時間</th><th>雲幕</th><th>能見</th><th>側風</th><th>判斷</th></tr>${rows||'<tr><td colspan=5>時段內無資料（預報最多 7 天）</td></tr>'}</table></div>`;
     }catch(e){
-      html+=`<div class="card"><h2>${esc(a.name)}（${esc(a.code)}）</h2><div class="bad">查詢失敗（可能離線）</div></div>`;
+      html+=`<div class="card"><h2>${esc(a.name)}（${esc(a.code)}）</h2>`+metarLine(a,metar,limC,limV,limX)+`<div class="bad">預測查詢失敗（可能離線）</div></div>`;
     }
   }
   $('query').disabled=false;
