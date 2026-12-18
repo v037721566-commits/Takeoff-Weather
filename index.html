@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="zh-TW"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>本日起飛天氣</title>
+<title>預測起飛條件</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,sans-serif;background:#10222e;color:#eef6fa;font-size:22px}
+*{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}body{margin:0;font-family:-apple-system,sans-serif;background:#10222e;color:#eef6fa;font-size:22px}
 header{padding:14px 16px 6px}h1{font-size:32px;margin:0}
-section{padding:10px 16px}label{display:block;margin:10px 0 4px}
+section{padding:10px 12px;max-width:100%}label{display:block;margin:10px 0 4px}
 input,select{font-size:22px;padding:10px;border-radius:8px;border:1px solid #4a6b7d;background:#183243;color:#fff;width:100%}
 .row{display:flex;gap:10px}.row>div{flex:1}
 .limit{display:flex;align-items:center;gap:10px;margin:10px 0}
@@ -17,24 +18,27 @@ button:disabled{opacity:.55}
 button{font-size:24px;padding:14px;border:0;border-radius:10px;background:#2e7d32;color:#fff;width:100%;margin:12px 0;white-space:nowrap}
 button.sub{background:#37474f}
 #status{color:#bcd6e4;min-height:28px}
-.airports{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.airports label{margin:0;background:#183243;padding:10px;border-radius:8px;display:flex;gap:8px;align-items:center}
-.airports input{width:24px;height:24px}
+#map{height:52vh;width:100%;border-radius:12px;z-index:0}
+.presetRow{display:flex;gap:8px}.presetRow button{flex:1;font-size:20px;padding:12px 2px;margin:6px 0;background:#37474f}
+.presetRow button.on{background:#2e7d32}
+.apt-label{background:rgba(16,34,46,.85);color:#fff;border:0;font-size:15px;padding:1px 5px;border-radius:6px;box-shadow:none}
+.apt-label:before{display:none}
 .card{background:#183243;border-radius:12px;padding:12px;margin:12px 0}
 .card h2{margin:0 0 8px;font-size:26px}
-table{width:100%;border-collapse:collapse;font-size:20px}
+table{width:100%;border-collapse:collapse;font-size:18px}
 th,td{padding:6px 4px;text-align:center;border-bottom:1px solid #2c4a5c}
 .ok{color:#7ee787;font-weight:700}.bad{color:#ff8a80;font-weight:700}.na{color:#9db8c6}
 #version{text-align:center;color:#7d99aa;padding:16px}
 small{color:#9db8c6}
 </style></head><body>
-<header><h1>本日起飛天氣</h1><div id="status">填入限制、勾選機場與時段後按查詢</div></header>
+<header><h1>預測起飛條件</h1><div id="status"></div></header>
 <section>
-<label>限制預設（選了自動填入雲幕高與能見度，也可自己改）</label>
-<select id="preset"><option value="">（自己填）</option></select>
-<button class="sub" id="presetDel" style="display:none">刪除所選自訂預設</button>
-<div class="row"><div><label>新增預設名稱</label><input id="presetName" placeholder="例如 夜航"></div>
-<div><label>&nbsp;</label><button class="sub" id="presetAdd" style="margin:0">存為預設</button></div></div>
+<label>起飛條件</label>
+<div class="presetRow">
+<button type="button" data-preset="custom">自設</button>
+<button type="button" data-preset="general">一般</button>
+<button type="button" data-preset="engine">發動機/安控/出廠</button>
+</div>
 <div class="limit"><label>雲幕高至少（AGL 呎）</label><input id="limCeil" type="number" inputmode="numeric" placeholder="例如 1500"></div>
 <div class="limit"><label>能見度至少（哩）</label><input id="limVis" type="number" inputmode="decimal" step="0.1" placeholder="例如 3"></div>
 <div class="limit"><label>側風至多（kt，含陣風）</label><input id="limXwind" type="number" inputmode="numeric" placeholder="例如 15"></div>
@@ -42,8 +46,9 @@ small{color:#9db8c6}
 <div><label>開始時間（今日）</label><input id="from" type="time"></div>
 <div><label>結束時間（今日）</label><input id="to" type="time"></div>
 </div>
-<label>機場（可複選）</label>
-<div class="airports" id="airports"></div>
+<label>機場（點地圖上的點勾選，可放大縮小）</label>
+<div id="map"></div>
+<div id="selText"></div>
 <button id="query">查詢並判斷</button>
 <button class="sub" id="addToggle">新增機場</button>
 <div id="addBox" style="display:none">
@@ -54,8 +59,9 @@ small{color:#9db8c6}
 </div>
 <div id="results"></div>
 <small>資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕），僅供參考，起飛前請以官方 METAR／TAF 為準。離線時顯示最後一次查詢結果。</small>
-<div id="version">版本 v4</div>
+<div id="version">版本 v5</div>
 </section>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 // name, code, lat, lng, elevFt, runwayHeading
 const PRESET=[
@@ -74,63 +80,46 @@ const PRESET=[
 let custom=[];try{custom=JSON.parse(localStorage.getItem('twAirports')||'[]')}catch(e){}
 const $=id=>document.getElementById(id);
 function allAirports(){return PRESET.concat(custom)}
+let selected=new Set(JSON.parse(localStorage.getItem('twSel')||'[]'));
+let map=null,markerLayer=null;
+function saveSel(){localStorage.setItem('twSel',JSON.stringify([...selected]));
+  const names=allAirports().filter(a=>selected.has(a.code)).map(a=>a.name);
+  $('selText').textContent=names.length?'已選：'+names.join('、'):'尚未選機場';}
 function renderAirports(){
-  let sel=JSON.parse(localStorage.getItem('twSel')||'[]');
-  if(!localStorage.getItem('twSelV3')){ // v3 修正代碼：舊 RCGI=嘉義→RCKU、RCGI2=綠島→RCGI、RCLG=歸仁→RCXY
-    sel=sel.map(c=>c==='RCGI'?'RCKU':c==='RCGI2'?'RCGI':c==='RCLG'?'RCXY':c);
-    localStorage.setItem('twSel',JSON.stringify(sel));localStorage.setItem('twSelV3','1');
+  if(!map){
+    map=L.map('map').setView([23.7,121],7);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:15,attribution:'© OpenStreetMap'}).addTo(map);
+    markerLayer=L.layerGroup().addTo(map);
   }
-  $('airports').innerHTML=allAirports().map((a,i)=>
-    `<label><input type="checkbox" data-i="${i}" ${sel.includes(a.code)?'checked':''}>${a.name}</label>`).join('');
+  markerLayer.clearLayers();
+  allAirports().forEach(a=>{
+    const on=selected.has(a.code);
+    const m=L.circleMarker([a.lat,a.lng],{radius:on?13:10,color:'#fff',weight:2,
+      fillColor:on?'#2e7d32':'#90a4ae',fillOpacity:.95}).addTo(markerLayer);
+    m.bindTooltip(a.name,{permanent:true,direction:'right',className:'apt-label',offset:[8,0]});
+    m.on('click',()=>{on?selected.delete(a.code):selected.add(a.code);saveSel();renderAirports();});
+  });
+  saveSel();
 }
 renderAirports();
 ['limCeil','limVis','limXwind'].forEach(id=>{
   $(id).value=localStorage.getItem('tw_'+id)||'';
   $(id).addEventListener('change',()=>localStorage.setItem('tw_'+id,$(id).value));
 });
-const PRESETS=[{name:'發動機/飛控',vis:3,ceil:1500},{name:'一般',vis:1,ceil:300}];
-let myPresets=[];try{myPresets=JSON.parse(localStorage.getItem('twPresets')||'[]')}catch(e){}
-function renderPresets(){
-  $('preset').innerHTML='<option value="">（自己填）</option>'+
-    PRESETS.concat(myPresets).map((pr,i)=>`<option value="${i}">${pr.name}：${pr.vis}哩、${pr.ceil}呎</option>`).join('');
+const PRESETS={general:{vis:1,ceil:300},engine:{vis:3,ceil:1500}};
+function applyPreset(key,announce){
+  document.querySelectorAll('[data-preset]').forEach(b=>b.classList.toggle('on',b.dataset.preset===key));
+  localStorage.setItem('twPresetChoice',key);
+  const pr=PRESETS[key];
+  if(pr){$('limVis').value=pr.vis;$('limCeil').value=pr.ceil;
+    localStorage.setItem('tw_limVis',pr.vis);localStorage.setItem('tw_limCeil',pr.ceil);}
 }
-renderPresets();
-function syncPresetDel(){
-  // 只有自己新增的預設能刪，內建兩組不顯示刪除鍵
-  $('presetDel').style.display=(+$('preset').value>=PRESETS.length&&$('preset').value!=='')?'block':'none';
-}
-$('preset').addEventListener('change',()=>{
-  const pr=PRESETS.concat(myPresets)[+$('preset').value];
-  syncPresetDel();
-  if(!pr)return;
-  $('limVis').value=pr.vis;$('limCeil').value=pr.ceil;
-  localStorage.setItem('tw_limVis',pr.vis);localStorage.setItem('tw_limCeil',pr.ceil);
-  $('status').textContent='已套用預設「'+pr.name+'」';
-});
-$('presetDel').onclick=()=>{
-  const idx=+$('preset').value-PRESETS.length;
-  if(idx<0||!myPresets[idx])return;
-  const name=myPresets[idx].name;
-  myPresets.splice(idx,1);
-  localStorage.setItem('twPresets',JSON.stringify(myPresets));
-  renderPresets();syncPresetDel();
-  $('status').textContent='已刪除預設「'+name+'」（目前填的數值不變）';
-};
-// 套用預設後自己改數字，下拉改回「自己填」，免得看起來還套著舊預設
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>applyPreset(b.dataset.preset));
+applyPreset(localStorage.getItem('twPresetChoice')||'general');
 ['limVis','limCeil'].forEach(id=>$(id).addEventListener('input',()=>{
-  if($('preset').value!==''){$('preset').value='';syncPresetDel()}
+  document.querySelectorAll('[data-preset]').forEach(b=>b.classList.toggle('on',b.dataset.preset==='custom'));
+  localStorage.setItem('twPresetChoice','custom');
 }));
-$('presetAdd').onclick=()=>{
-  const name=$('presetName').value.trim();
-  const vis=parseFloat($('limVis').value),ceil=parseFloat($('limCeil').value);
-  if(!name||isNaN(vis)||isNaN(ceil)){$('status').textContent='先填預設名稱、能見度與雲幕高再存';return}
-  if(PRESETS.some(pr=>pr.name===name)){$('status').textContent='「'+name+'」是內建預設，請換一個名稱';return}
-  myPresets=myPresets.filter(pr=>pr.name!==name);
-  myPresets.push({name,vis,ceil});
-  localStorage.setItem('twPresets',JSON.stringify(myPresets));
-  renderPresets();syncPresetDel();$('presetName').value='';
-  $('status').textContent='已新增預設「'+name+'」';
-};
 function timeInput(d){const p=n=>String(n).padStart(2,'0');return `${p(d.getHours())}:${p(d.getMinutes())}`}
 const now=new Date();$('from').value=timeInput(now);
 $('to').value=timeInput(new Date(Math.min(new Date(now).setHours(23,59,0,0),now.getTime()+12*3600e3)));
@@ -157,7 +146,7 @@ async function fetchAirport(a){
 }
 $('query').onclick=async()=>{
   const limC=parseFloat($('limCeil').value),limV=parseFloat($('limVis').value),limX=parseFloat($('limXwind').value);
-  const checked=[...document.querySelectorAll('#airports input:checked')].map(c=>allAirports()[+c.dataset.i]);
+  const checked=allAirports().filter(a=>selected.has(a.code));
   localStorage.setItem('twSel',JSON.stringify(checked.map(a=>a.code)));
   if(!checked.length){$('status').textContent='請先勾選機場';return}
   if(isNaN(limC)&&isNaN(limV)&&isNaN(limX)){$('status').textContent='請先填至少一個起飛限制，不然無法判斷符合與否';return}
