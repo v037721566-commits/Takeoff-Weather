@@ -80,8 +80,8 @@ small{color:#9db8c6}
 <button class="sub" id="addBtn">存入機場清單</button>
 </div>
 <div id="results"></div>
-<small>預測資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕；低雲量達 80% 或能見度低於 3 哩的低雲／霧天氣，再以濕度剖面推估取較低者，較保守，霧天不因低雲量低就當無雲幕），僅供參考。官方現況與危險天氣為 aviationweather.gov 的 METAR／TAF（TS 雷暴、+RA 大雨、FG 霧、SQ 颮出現即提醒並判不符合）（約每 20 分鐘更新，只有桃園、松山、高雄、清泉崗、台南、台東豐年、澎湖 7 個機場有資料；岡山參考台南、新竹參考桃園、屏東參考高雄、志航參考豐年，側風改用中央氣象署最近監測站即時風＋原機場跑道方向計算）。離線時顯示最後一次查詢結果。</small>
-<div id="version">版本 v18</div>
+<small>預測資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕；低雲量達 80% 或能見度低於 3 哩的低雲／霧天氣，再以濕度剖面推估取較低者，較保守，霧天不因低雲量低就當無雲幕），僅供參考。官方現況為民航局航空氣象服務網 METAR（台灣 18 機場，含嘉義、花蓮、金門、馬祖與離島）與 aviationweather.gov TAF（TS 雷暴、+RA 大雨、FG 霧、SQ 颮出現即提醒並判不符合）（約每 20 分鐘更新，TAF 只有桃園、松山、高雄、清泉崗、台南、台東豐年、澎湖 7 個機場有資料；岡山參考台南、新竹參考桃園、屏東參考高雄、志航參考豐年，側風改用中央氣象署最近監測站即時風＋原機場跑道方向計算）。離線時顯示最後一次查詢結果。</small>
+<div id="version">版本 v19</div>
 </section>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -258,11 +258,20 @@ function metarLine(a,metar,cwa,limC,limV,limX){
   let xwNote='';
   if(ref){ // 參考機場的風不算：側風用氣象署最近監測站即時風＋原機場跑道方向
     const s=cwa&&cwa.stations?cwa.stations[ref.cwaId]:null;
-    if(s&&s.wdir!=null&&s.wspdKt!=null){
-      xw=xwind(s.wdir,s.wspdKt,a.rwy);
-      gustX=s.wgstKt!=null?xwind(s.wdir,s.wgstKt,a.rwy):null;
-      xwNote=`（${ref.cwaName}站 ${esc(s.time||'')} ${esc(s.wdirText||'')}風）`;
-    }else{xw=null;gustX=null;xwNote=`（${ref.cwaName}站無資料）`;}
+    // 測站資料只有月/日＋時:分（台灣時間）：超過 2 小時就是更新停了，不能拿舊風判符合
+    let cwaStale=false;
+    if(s&&s.date&&s.time){
+      const yr=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Taipei'}).slice(0,4);
+      const [mo,da]=s.date.split('/').map(x=>x.padStart(2,'0'));
+      let obs=new Date(`${yr}-${mo}-${da}T${s.time}:00+08:00`);
+      if(obs.getTime()-Date.now()>24*3600e3)obs=new Date(obs.getTime()-365*24*3600e3); // 跨年：12/31 的資料在 1/1 看
+      cwaStale=isNaN(obs)||Date.now()-obs.getTime()>2*3600e3;
+    }
+    if(s&&s.wspdKt!=null&&(s.wdir!=null||s.wspdKt===0)&&!cwaStale){
+      xw=s.wdir==null?0:xwind(s.wdir,s.wspdKt,a.rwy); // 靜風（風速 0、無風向）側風就是 0，不要當無資料
+      gustX=s.wgstKt==null?null:(s.wdir==null?s.wgstKt:xwind(s.wdir,s.wgstKt,a.rwy));
+      xwNote=`（${ref.cwaName}站 ${esc(s.time||'')} ${esc(s.wdirText||'')}${(s.wdirText||'').endsWith('風')?'':'風'}）`;
+    }else{xw=null;gustX=null;xwNote=cwaStale?`（${ref.cwaName}站 ${esc(s.date||'')} ${esc(s.time||'')} 資料過舊）`:`（${ref.cwaName}站無資料）`;}
   }
   const xMax=xw==null?null:Math.max(xw,gustX==null?xw:gustX);
   const cOk=isNaN(limC)||ceil==null||ceil>=limC;
@@ -354,14 +363,14 @@ $('query').onclick=async()=>{
     return;
   }
   $('results').innerHTML=html;
-  localStorage.setItem('twLast',html);localStorage.setItem('twLastVer','v16');
+  localStorage.setItem('twLast',html);localStorage.setItem('twLastVer',($('version').textContent.match(/v\d+/)||[])[0]||''); // 結果綁版本：改版後舊規則算出的結果自動失效
   const nowStr=new Date().toLocaleString('zh-TW');
   localStorage.setItem('twLastTime',nowStr);
   const skipped=[isNaN(limC)?'雲幕高':null,isNaN(limV)?'能見度':null,isNaN(limX)?'側風':null].filter(Boolean);
   $('status').textContent='完成 '+nowStr+(skipped.length?'（未填的'+skipped.join('、')+'未判斷）':'');
 };
 let last=localStorage.getItem('twLast');
-if(last&&(/\d{2}-\d{2}\s\d{2}:\d{2}/.test(last)||localStorage.getItem('twLastVer')!=='v16')){ // 舊版結果（含舊判斷規則算出的）更新後不要再顯示，免得誤以為是新版判斷
+if(last&&(/\d{2}-\d{2}\s\d{2}:\d{2}/.test(last)||localStorage.getItem('twLastVer')!==($('version').textContent.match(/v\d+/)||[])[0])){ // 舊版結果（含舊判斷規則算出的）更新後不要再顯示，免得誤以為是新版判斷
   localStorage.removeItem('twLast');localStorage.removeItem('twLastTime');last=null;
   $('status').textContent='已更新，請重新查詢';
 }
