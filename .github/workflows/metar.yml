@@ -93,10 +93,96 @@ jobs:
                               "wgstKt": round(num(wgst) * 1.94384, 1) if num(wgst) is not None else None}
           save("cwa.json", cwa)
           PY
+      - name: 存檔歷史 METAR（近兩個月）
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, urllib.parse, datetime, pathlib, re, csv, io, sys
+          # 歷史 METAR 存檔：history-YYYY-MM.json，每筆 [epoch分鐘, 雲幕呎或null, 能見哩, 風向(-1=VRB), 風速kt, 陣風kt或null, 天氣電碼]
+          # 來源：metar.json 最新一報（民航局 18 機場，每 20 分鐘累積）＋ IEM 歷史庫回補 7 機場近 62 天
+          now = datetime.datetime.now(datetime.timezone.utc)
+          cutoff = now - datetime.timedelta(days=62)
+          months = {}
+          def load_month(key):
+              if key not in months:
+                  p = pathlib.Path(f"history-{key}.json")
+                  data = {}
+                  if p.exists():
+                      try: data = json.loads(p.read_text()).get("stations", {})
+                      except Exception: data = {}
+                  months[key] = {c: {r[0]: r for r in recs} for c, recs in data.items()}
+              return months[key]
+          def add(code, dt, ceil, vis, wdir, wspd, wgst, wx):
+              if dt < cutoff or dt > now + datetime.timedelta(hours=1): return
+              key = dt.strftime("%Y-%m")
+              rec = [int(dt.timestamp() // 60), ceil, vis, wdir, wspd, wgst, wx or ""]
+              load_month(key).setdefault(code, {})[rec[0]] = rec
+          # 1) 最新 metar.json
+          try:
+              cur = json.loads(pathlib.Path("metar.json").read_text()).get("stations", {})
+          except Exception:
+              cur = {}
+          for code, m in cur.items():
+              try: dt = datetime.datetime.fromisoformat(m["reportTime"].replace("Z", "+00:00"))
+              except Exception: continue
+              ceils = [c["base"] for c in m.get("clouds") or [] if c.get("cover") in ("BKN", "OVC", "OVX") and c.get("base") is not None]
+              raw = (m.get("rawOb") or "").split("RMK")[0]
+              ceils += [int(h) * 100 for h in re.findall(r"\b(?:BKN|OVC)(\d{3})(?:CB|TCU)?\b", raw)]
+              vv = re.search(r"\bVV(\d{3})\b", raw)
+              if vv: ceils.append(int(vv.group(1)) * 100)
+              vis = m.get("visib")
+              vis = 6.21 if vis == "6+" else (float(vis) if vis is not None else None)
+              wdir = -1 if m.get("wdir") == "VRB" else m.get("wdir")
+              add(code, dt, min(ceils) if ceils else None, vis, wdir, m.get("wspd"), m.get("wgst"), m.get("wxString") or "")
+          # 2) IEM 回補 7 機場
+          WXRE = re.compile(r"^[+-]?(VC)?(TS|SH|FZ|MI|BC|PR|DR|BL)?(RA|SN|DZ|GR|GS|PL|IC|FG|BR|HZ|FU|VA|DU|SA|SQ|FC|SS|DS|PO)+$|^[+-]?(VC)?TS$")
+          for code in ["RCTP", "RCSS", "RCKH", "RCMQ", "RCNN", "RCFN", "RCQC"]:
+              q = urllib.parse.urlencode({"station": code, "data": "metar",
+                  "year1": cutoff.year, "month1": cutoff.month, "day1": cutoff.day,
+                  "year2": now.year, "month2": now.month, "day2": now.day,
+                  "tz": "Etc/UTC", "format": "onlycomma", "missing": "empty", "direct": "no", "report_type": "3"})
+              try:
+                  txt = urllib.request.urlopen("https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?" + q, timeout=60).read().decode()
+              except Exception as e:
+                  print("IEM", code, "failed", e); continue
+              n = 0
+              for row in csv.DictReader(io.StringIO(txt)):
+                  raw = (row.get("metar") or "").split("RMK")[0]
+                  try: dt = datetime.datetime.strptime(row["valid"], "%Y-%m-%d %H:%M").replace(tzinfo=datetime.timezone.utc)
+                  except Exception: continue
+                  wm = re.search(r"\b(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT\b", raw)
+                  wdir = wspd = wgst = None
+                  if wm:
+                      wdir = -1 if wm.group(1) == "VRB" else int(wm.group(1))
+                      wspd = int(wm.group(2)); wgst = int(wm.group(3)) if wm.group(3) else None
+                  vm = re.search(r"\b(\d{4})\b(?=.*\b(?:FEW|SCT|BKN|OVC|VV|CAVOK|NSC|SKC)\b)", raw) or re.search(r"\b(9999|\d{4})\s", raw)
+                  vis = None
+                  if "CAVOK" in raw: vis = 6.21
+                  elif vm:
+                      meters = int(vm.group(1)); vis = 6.21 if meters >= 9999 else round(meters / 1609.34, 2)
+                  ceils = [int(h) * 100 for h in re.findall(r"\b(?:BKN|OVC)(\d{3})(?:CB|TCU)?\b", raw)]
+                  vv = re.search(r"\bVV(\d{3})\b", raw)
+                  if vv: ceils.append(int(vv.group(1)) * 100)
+                  wx = " ".join(t for t in raw.split() if WXRE.match(t))
+                  add(code, dt, min(ceils) if ceils else None, vis, wdir, wspd, wgst, wx); n += 1
+              print("IEM", code, n)
+          # 3) 寫出（只留近 62 天）並清掉過期月份檔
+          for key, stations in months.items():
+              out = {c: sorted([r for r in recs.values() if r[0] * 60 >= cutoff.timestamp()]) for c, recs in stations.items()}
+              out = {c: r for c, r in out.items() if r}
+              p = pathlib.Path(f"history-{key}.json")
+              if out:
+                  p.write_text(json.dumps({"stations": out}, ensure_ascii=False, separators=(",", ":")))
+                  print(p, {c: len(r) for c, r in out.items()})
+              elif p.exists():
+                  p.unlink(); print(p, "removed (expired)")
+          for p in pathlib.Path(".").glob("history-*.json"):
+              if p.stem[8:] < cutoff.strftime("%Y-%m"):
+                  p.unlink(); print(p, "removed (old month)")
+          PY
       - name: 有變更才提交
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add metar.json taf.json cwa.json
+          git add metar.json taf.json cwa.json history-*.json
           git diff --cached --quiet || git commit -m "更新官方 METAR／TAF／氣象署測站風"
           git push
