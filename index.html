@@ -67,6 +67,11 @@ small{color:#9db8c6}
 <div id="map"></div>
 <div id="selText"></div>
 <button id="query">查詢並判斷</button>
+<label>查過去官方天氣（METAR）</label>
+<div class="row">
+<div><label style="white-space:nowrap">日期</label><input id="histDate" type="date"></div>
+<div><button class="sub" id="histBtn" style="margin:0">查過去官方</button></div>
+</div>
 <button class="sub" id="addToggle">新增機場</button>
 <div class="row">
 <div><button class="sub" id="exportBtn" style="margin:6px 0">匯出資料庫</button></div>
@@ -80,8 +85,8 @@ small{color:#9db8c6}
 <button class="sub" id="addBtn">存入機場清單</button>
 </div>
 <div id="results"></div>
-<small>預測資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕；低雲量達 80% 或能見度低於 3 哩的低雲／霧天氣，再以濕度剖面推估取較低者，較保守，霧天不因低雲量低就當無雲幕），僅供參考。官方現況為民航局航空氣象服務網 METAR（台灣 18 機場，含嘉義、花蓮、金門、馬祖與離島）與 aviationweather.gov TAF（危險天氣依 ICAO 顯著天氣定義：雷暴、凍降水／凍霧、中大降水、低吹／吹塵沙雪、塵暴、沙暴、颮、漏斗雲、塵捲風、火山灰，出現即提醒並判不符合；一般霧與輕降水不在此列）（約每 20 分鐘更新，TAF 只有桃園、松山、高雄、清泉崗、台南、台東豐年、澎湖 7 個機場有資料；岡山參考台南、新竹參考桃園、屏東參考高雄、志航參考豐年，側風改用中央氣象署最近監測站即時風＋原機場跑道方向計算）。離線時顯示最後一次查詢結果。</small>
-<div id="version">版本 v20</div>
+<small>預測資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕；低雲量達 80% 或能見度低於 3 哩的低雲／霧天氣，再以濕度剖面推估取較低者，較保守，霧天不因低雲量低就當無雲幕），僅供參考。官方現況為民航局航空氣象服務網 METAR（台灣 18 機場，含嘉義、花蓮、金門、馬祖與離島）與 aviationweather.gov TAF（危險天氣依 ICAO 顯著天氣定義：雷暴、凍降水／凍霧、中大降水、低吹／吹塵沙雪、塵暴、沙暴、颮、漏斗雲、塵捲風、火山灰，出現即提醒並判不符合；一般霧與輕降水不在此列）（約每 20 分鐘更新，TAF 只有桃園、松山、高雄、清泉崗、台南、台東豐年、澎湖 7 個機場有資料；岡山參考台南、新竹參考桃園、屏東參考高雄、志航參考豐年，側風改用中央氣象署最近監測站即時風＋原機場跑道方向計算）。「查過去官方」用上方勾選機場、天氣條件與時段／區間，逐筆判斷當時 METAR 是否符合：桃園、松山、高雄、清泉崗、台南、豐年、澎湖可查近兩個月，其餘機場自 2026-12-18 起存檔累積（岡山、新竹、屏東、志航看參考機場，側風用參考機場風；歸仁無資料）。離線時顯示最後一次查詢結果。</small>
+<div id="version">版本 v21</div>
 </section>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -305,6 +310,52 @@ async function fetchAirport(a){
   const r=await fetch(url);if(!r.ok)throw new Error(r.status);
   return r.json();
 }
+
+$('histDate').value=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Taipei'});
+$('histBtn').onclick=async()=>{
+  const limC=parseFloat($('limCeil').value),limV=parseFloat($('limVis').value),limX=parseFloat($('limXwind').value);
+  const checked=allAirports().filter(a=>selected.has(a.code));
+  if(!checked.length){$('status').textContent='請先勾選機場';return}
+  if(isNaN(limC)&&isNaN(limV)&&isNaN(limX)){$('status').textContent='請先填至少一個起飛限制，不然無法判斷符合與否';return}
+  const date=$('histDate').value;if(!date){$('status').textContent='請先選日期';return}
+  const from=new Date(`${date}T${$('from').value||'00:00'}:00+08:00`);
+  const hrs=Math.max(1,parseFloat($('hours').value)||1);
+  const to=new Date(from.getTime()+hrs*3600e3);
+  $('status').textContent='查詢過去官方天氣中…';$('histBtn').disabled=true;
+  // 需要的月份檔（台灣時間跨月時抓兩個月）
+  const keys=new Set([from,to].map(d=>d.toLocaleDateString('en-CA',{timeZone:'Asia/Taipei'}).slice(0,7)));
+  const stations={};
+  for(const k of keys){
+    const d=await fetchOfficial(`history-${k}.json`);
+    if(d&&d.stations)for(const c in d.stations)stations[c]=(stations[c]||[]).concat(d.stations[c]);
+  }
+  let html='';
+  for(const a of checked){
+    const ref=REF[a.code];const code=ref?ref.code:a.code;
+    const recs=(stations[code]||[]).filter(r=>r[0]*60000>=from.getTime()&&r[0]*60000<=to.getTime()).sort((x,y)=>x[0]-y[0]);
+    html+=`<h3>${esc(a.name)}（${esc(a.code)}）過去官方${ref?'（參考'+ref.name+'）':''}</h3>`;
+    if(!recs.length){html+='<div><small>此時段無存檔資料（其餘機場自 2026-12-18 起累積）</small></div>';continue}
+    let rows='',okCount=0;
+    for(const r of recs){
+      const t=new Date(r[0]*60000);
+      const hhmm=t.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Taipei'});
+      const ceil=r[1],vis=r[2],wdir=r[3],wspd=r[4],wgst=r[5],wx=r[6]||'';
+      const xw=wspd==null?null:(wdir===-1?wspd:(wdir==null?null:xwind(wdir,wspd,a.rwy)));
+      const gustX=wgst==null?null:(wdir===-1?wgst:(wdir==null?null:xwind(wdir,wgst,a.rwy)));
+      const xMax=xw==null?null:Math.max(xw,gustX==null?xw:gustX);
+      const danger=dangerWx(wx);
+      const ok=(isNaN(limC)||ceil==null||ceil>=limC)&&(isNaN(limV)||(vis!=null&&vis>=limV))&&(isNaN(limX)||(xMax!=null&&xMax<=limX))&&!danger.length;
+      if(ok)okCount++;
+      rows+=`<tr><td>${hhmm}</td><td>${ceil==null?'無':ceil}</td><td>${vis==null?'—':(vis>=6.21?'6+':vis.toFixed(1))}</td><td>${xw==null?'—':xw.toFixed(0)}${gustX!=null&&gustX>xw+1?'('+gustX.toFixed(0)+')':''}</td><td class="${ok?'ok':'bad'}">${ok?'符合':'不符合'}${danger.length?' ⚠'+esc(danger.join('、')):''}</td></tr>`;
+    }
+    html+=`<div>${date} ${$('from').value} 起 ${hrs} 小時內 ${recs.length} 筆，符合 ${okCount} 筆</div>`+
+      `<table><colgroup><col style="width:16%"><col style="width:16%"><col style="width:16%"><col style="width:16%"><col style="width:36%"></colgroup><tr><th>時間</th><th>雲幕</th><th>能見</th><th>側風</th><th>判斷</th></tr>${rows}</table>`;
+  }
+  $('results').innerHTML=html;
+  localStorage.setItem('twLast',html);localStorage.setItem('twLastVer','v21');
+  $('status').textContent='過去官方天氣查詢完成';
+  $('histBtn').disabled=false;
+};
 $('query').onclick=async()=>{
   const limC=parseFloat($('limCeil').value),limV=parseFloat($('limVis').value),limX=parseFloat($('limXwind').value);
   const checked=allAirports().filter(a=>selected.has(a.code));
