@@ -32,6 +32,7 @@ small{color:#9db8c6}
 <section>
 <label>限制預設（選了自動填入雲幕高與能見度，也可自己改）</label>
 <select id="preset"><option value="">（自己填）</option></select>
+<button class="sub" id="presetDel" style="display:none">刪除所選自訂預設</button>
 <div class="row"><div><label>新增預設名稱</label><input id="presetName" placeholder="例如 夜航"></div>
 <div><label>&nbsp;</label><button class="sub" id="presetAdd" style="margin:0">存為預設</button></div></div>
 <div class="limit"><label>雲幕高至少（AGL 呎）</label><input id="limCeil" type="number" inputmode="numeric" placeholder="例如 1500"></div>
@@ -53,7 +54,7 @@ small{color:#9db8c6}
 </div>
 <div id="results"></div>
 <small>資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕），僅供參考，起飛前請以官方 METAR／TAF 為準。離線時顯示最後一次查詢結果。</small>
-<div id="version">版本 v3</div>
+<div id="version">版本 v4</div>
 </section>
 <script>
 // name, code, lat, lng, elevFt, runwayHeading
@@ -94,21 +95,40 @@ function renderPresets(){
     PRESETS.concat(myPresets).map((pr,i)=>`<option value="${i}">${pr.name}：${pr.vis}哩、${pr.ceil}呎</option>`).join('');
 }
 renderPresets();
+function syncPresetDel(){
+  // 只有自己新增的預設能刪，內建兩組不顯示刪除鍵
+  $('presetDel').style.display=(+$('preset').value>=PRESETS.length&&$('preset').value!=='')?'block':'none';
+}
 $('preset').addEventListener('change',()=>{
   const pr=PRESETS.concat(myPresets)[+$('preset').value];
+  syncPresetDel();
   if(!pr)return;
   $('limVis').value=pr.vis;$('limCeil').value=pr.ceil;
   localStorage.setItem('tw_limVis',pr.vis);localStorage.setItem('tw_limCeil',pr.ceil);
   $('status').textContent='已套用預設「'+pr.name+'」';
 });
+$('presetDel').onclick=()=>{
+  const idx=+$('preset').value-PRESETS.length;
+  if(idx<0||!myPresets[idx])return;
+  const name=myPresets[idx].name;
+  myPresets.splice(idx,1);
+  localStorage.setItem('twPresets',JSON.stringify(myPresets));
+  renderPresets();syncPresetDel();
+  $('status').textContent='已刪除預設「'+name+'」（目前填的數值不變）';
+};
+// 套用預設後自己改數字，下拉改回「自己填」，免得看起來還套著舊預設
+['limVis','limCeil'].forEach(id=>$(id).addEventListener('input',()=>{
+  if($('preset').value!==''){$('preset').value='';syncPresetDel()}
+}));
 $('presetAdd').onclick=()=>{
   const name=$('presetName').value.trim();
   const vis=parseFloat($('limVis').value),ceil=parseFloat($('limCeil').value);
   if(!name||isNaN(vis)||isNaN(ceil)){$('status').textContent='先填預設名稱、能見度與雲幕高再存';return}
+  if(PRESETS.some(pr=>pr.name===name)){$('status').textContent='「'+name+'」是內建預設，請換一個名稱';return}
   myPresets=myPresets.filter(pr=>pr.name!==name);
   myPresets.push({name,vis,ceil});
   localStorage.setItem('twPresets',JSON.stringify(myPresets));
-  renderPresets();$('presetName').value='';
+  renderPresets();syncPresetDel();$('presetName').value='';
   $('status').textContent='已新增預設「'+name+'」';
 };
 function timeInput(d){const p=n=>String(n).padStart(2,'0');return `${p(d.getHours())}:${p(d.getMinutes())}`}
@@ -144,6 +164,7 @@ $('query').onclick=async()=>{
   const today=new Date();const mk=v=>{const[h,m]=v.split(':').map(Number);const d=new Date(today);d.setHours(h,m||0,0,0);return d};
   const from=mk($('from').value||'00:00'),to=mk($('to').value||'23:59');
   if(to<from){$('status').textContent='結束時間比開始時間早，請改一下時段';return}
+  from.setMinutes(0,0,0); // 逐小時資料：開始時間在該小時內也要包含該小時（例如 08:25 查詢要看得到 08:00 那列）
   $('status').textContent='查詢中…';
   $('query').disabled=true;
   let html='',success=0;
@@ -156,19 +177,21 @@ $('query').onclick=async()=>{
         total++;
         const visMi=h.visibility[i]!=null?h.visibility[i]/1609.34:null;
         const low=h.cloud_cover_low[i];
-        let ceil=null;
-        if(low!=null&&low>=50&&h.temperature_2m[i]!=null&&h.dew_point_2m[i]!=null)
-          ceil=Math.max(0,(h.temperature_2m[i]-h.dew_point_2m[i]))*410; // 雲底以溫度露點差推估
+        let ceil=null,noCeil=false;
+        if(low!=null&&low<50)noCeil=true; // 低雲量不足 50%：視為無雲幕
+        else if(low!=null&&h.temperature_2m[i]!=null&&h.dew_point_2m[i]!=null)
+          ceil=Math.max(0,(h.temperature_2m[i]-h.dew_point_2m[i]))*410; // 雲底以溫度露點差推估（AGL）
+        // 其餘情況（低雲量或溫露點缺資料）ceil 維持 null＝無資料，不可當無雲幕放行
         const xw=(h.wind_direction_10m[i]!=null&&h.wind_speed_10m[i]!=null)?xwind(h.wind_direction_10m[i],h.wind_speed_10m[i],a.rwy):null;
         const gustX=(h.wind_direction_10m[i]!=null&&h.wind_gusts_10m[i]!=null)?xwind(h.wind_direction_10m[i],h.wind_gusts_10m[i],a.rwy):null;
-        const cOk=isNaN(limC)||ceil==null||ceil>=limC;
+        const cOk=isNaN(limC)||noCeil||(ceil!=null&&ceil>=limC);
         const vOk=isNaN(limV)||(visMi!=null&&visMi>=limV);
         const xMax=xw==null?null:Math.max(xw,gustX==null?xw:gustX); // 陣風側風也計入限制
         const xOk=isNaN(limX)||(xMax!=null&&xMax<=limX);
         const ok=cOk&&vOk&&xOk;if(ok)okCount++;
         const fmt=(v,f)=>v==null?'—':f(v);
         rows+=`<tr><td>${h.time[i].slice(5,16).replace('T',' ')}</td>`+
-          `<td class="${cOk?'':'bad'}">${ceil==null?'無雲幕':Math.round(ceil)}</td>`+
+          `<td class="${cOk?'':'bad'}">${noCeil?'無雲幕':ceil==null?'無資料':Math.round(ceil)}</td>`+
           `<td class="${vOk?'':'bad'}">${fmt(visMi,v=>v.toFixed(1))}</td>`+
           `<td class="${xOk?'':'bad'}">${fmt(xw,v=>v.toFixed(0))}${gustX!=null&&gustX>xw+1?'（陣風'+gustX.toFixed(0)+'）':''}</td>`+
           `<td class="${ok?'ok':'bad'}">${ok?'符合':'不符合'}</td></tr>`;
