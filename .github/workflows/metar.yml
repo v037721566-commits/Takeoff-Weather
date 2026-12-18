@@ -93,14 +93,14 @@ jobs:
                               "wgstKt": round(num(wgst) * 1.94384, 1) if num(wgst) is not None else None}
           save("cwa.json", cwa)
           PY
-      - name: 存檔歷史 METAR（近兩個月）
+      - name: 存檔歷史 METAR（近三天）
         run: |
           python3 - <<'PY'
           import json, urllib.request, urllib.parse, datetime, pathlib, re, csv, io, sys
           # 歷史 METAR 存檔：history-YYYY-MM.json，每筆 [epoch分鐘, 雲幕呎或null, 能見哩, 風向(-1=VRB), 風速kt, 陣風kt或null, 天氣電碼]
-          # 來源：metar.json 最新一報（民航局 18 機場，每 20 分鐘累積）＋ IEM 歷史庫回補 7 機場近 62 天
+          # 來源：metar.json 最新一報（民航局 18 機場，每 20 分鐘累積）＋ IEM 歷史庫回補 7 機場近三天
           now = datetime.datetime.now(datetime.timezone.utc)
-          cutoff = now - datetime.timedelta(days=62)
+          cutoff = now - datetime.timedelta(days=3)
           months = {}
           def load_month(key):
               if key not in months:
@@ -165,7 +165,7 @@ jobs:
                   wx = " ".join(t for t in raw.split() if WXRE.match(t))
                   add(code, dt, min(ceils) if ceils else None, vis, wdir, wspd, wgst, wx); n += 1
               print("IEM", code, n)
-          # 3) 寫出（只留近 62 天）並清掉過期月份檔
+          # 3) 寫出（只留近三天）並清掉過期月份檔
           for key, stations in months.items():
               out = {c: sorted([r for r in recs.values() if r[0] * 60 >= cutoff.timestamp()]) for c, recs in stations.items()}
               out = {c: r for c, r in out.items() if r}
