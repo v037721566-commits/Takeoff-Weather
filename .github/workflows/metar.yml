@@ -1,4 +1,4 @@
-name: 更新官方 METAR／TAF／氣象署測站風／氣象署測站風
+name: 更新官方 METAR／TAF／氣象署測站風
 on:
   schedule:
     - cron: "*/20 * * * *"
@@ -35,6 +35,30 @@ jobs:
           metar = {}
           for d in fetch("metar"):
               metar[d["icaoId"]] = {k: d.get(k) for k in ("reportTime", "wdir", "wspd", "wgst", "visib", "clouds", "wxString", "rawOb")}
+          # 民航局飛航服務總臺航空氣象服務網：台灣 18 機場 METAR（含嘉義、花蓮、金門、馬祖、離島），aviationweather 只有 7 個
+          try:
+              import http.cookiejar, re as _re
+              cj = http.cookiejar.CookieJar()
+              op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+              op.addheaders = [("User-Agent", "Takeoff-Weather ANWS fetcher")]
+              op.open("https://aoaws.anws.gov.tw/", timeout=30).read()
+              req = urllib.request.Request("https://aoaws.anws.gov.tw/Home/get_metar_data", data=b"", headers={"Referer": "https://aoaws.anws.gov.tw/", "X-Requested-With": "XMLHttpRequest"})
+              anws = json.load(op.open(req, timeout=30))
+              for s in anws.get("latest_airport_list", {}).get("Taiwan", []):
+                  report = s.get("REPORT") or ""
+                  body = _re.split(r"\b(BECMG|TEMPO|INTER|NOSIG|RMK)\b", report)[0]
+                  clouds = [{"cover": c, "base": int(h) * 100} for c, h in _re.findall(r"\b(FEW|SCT|BKN|OVC)(\d{3})\b", body)]
+                  vv = _re.search(r"\bVV(\d{3})\b", body)
+                  if vv:
+                      clouds.append({"cover": "OVX", "base": int(vv.group(1)) * 100})
+                  wx = [t for t in body.split() if _re.fullmatch(r"[+-]?(VC)?(TS|SH|FZ|MI|BC|PR|DR|BL)?(RA|SN|DZ|GR|GS|PL|IC|FG|BR|HZ|FU|VA|DU|SA|SQ|FC|SS|DS|PO)+", t)]
+                  vis = s.get("VIS")
+                  metar[s["STID"]] = {"reportTime": s.get("datatime"), "wdir": s.get("WDIR"), "wspd": s.get("WDSD"), "wgst": s.get("GUST"),
+                                      "visib": "6+" if vis is not None and vis >= 9999 else (round(vis / 1609.34, 2) if vis is not None else None),
+                                      "clouds": clouds, "wxString": " ".join(wx), "rawOb": report.replace("\n", " ")}
+              print("ANWS stations", sorted(metar))
+          except Exception as e:
+              print("ANWS fetch failed, keep aviationweather only:", e)
           save("metar.json", metar)
           taf = {}
           for d in fetch("taf"):
