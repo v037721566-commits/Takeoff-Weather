@@ -138,7 +138,7 @@ jobs:
           for code in ["RCTP", "RCSS", "RCKH", "RCMQ", "RCNN", "RCFN", "RCQC"]:
               q = urllib.parse.urlencode({"station": code, "data": "metar",
                   "year1": cutoff.year, "month1": cutoff.month, "day1": cutoff.day,
-                  "year2": now.year, "month2": now.month, "day2": now.day,
+                  "year2": (now + datetime.timedelta(days=1)).year, "month2": (now + datetime.timedelta(days=1)).month, "day2": (now + datetime.timedelta(days=1)).day,  # IEM 結束日不含當天，要多加一天才抓得到今天
                   "tz": "Etc/UTC", "format": "onlycomma", "missing": "empty", "direct": "no", "report_type": "3"})
               try:
                   txt = urllib.request.urlopen("https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?" + q, timeout=60).read().decode()
@@ -146,7 +146,7 @@ jobs:
                   print("IEM", code, "failed", e); continue
               n = 0
               for row in csv.DictReader(io.StringIO(txt)):
-                  raw = (row.get("metar") or "").split("RMK")[0]
+                  raw = re.split(r"\b(BECMG|TEMPO|INTER|NOSIG|RMK)\b", row.get("metar") or "")[0]  # 趨勢預報不算現況危險天氣
                   try: dt = datetime.datetime.strptime(row["valid"], "%Y-%m-%d %H:%M").replace(tzinfo=datetime.timezone.utc)
                   except Exception: continue
                   wm = re.search(r"\b(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT\b", raw)
