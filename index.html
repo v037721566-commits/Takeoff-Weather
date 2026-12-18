@@ -1,30 +1,30 @@
 <!DOCTYPE html>
 <html lang="zh-TW"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>起飛天氣</title>
+<title>本日起飛天氣</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,sans-serif;background:#10222e;color:#eef6fa;font-size:19px}
-header{padding:14px 16px 6px}h1{font-size:26px;margin:0}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,sans-serif;background:#10222e;color:#eef6fa;font-size:22px}
+header{padding:14px 16px 6px}h1{font-size:32px;margin:0}
 section{padding:10px 16px}label{display:block;margin:10px 0 4px}
-input,select{font-size:19px;padding:10px;border-radius:8px;border:1px solid #4a6b7d;background:#183243;color:#fff;width:100%}
+input,select{font-size:22px;padding:10px;border-radius:8px;border:1px solid #4a6b7d;background:#183243;color:#fff;width:100%}
 .row{display:flex;gap:10px}.row>div{flex:1}
-button{font-size:20px;padding:14px;border:0;border-radius:10px;background:#2e7d32;color:#fff;width:100%;margin:12px 0;white-space:nowrap}
+button{font-size:24px;padding:14px;border:0;border-radius:10px;background:#2e7d32;color:#fff;width:100%;margin:12px 0;white-space:nowrap}
 button.sub{background:#37474f}
 #status{color:#bcd6e4;min-height:28px}
 .airports{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .airports label{margin:0;background:#183243;padding:10px;border-radius:8px;display:flex;gap:8px;align-items:center}
 .airports input{width:24px;height:24px}
 .card{background:#183243;border-radius:12px;padding:12px;margin:12px 0}
-.card h2{margin:0 0 8px;font-size:22px}
-table{width:100%;border-collapse:collapse;font-size:17px}
+.card h2{margin:0 0 8px;font-size:26px}
+table{width:100%;border-collapse:collapse;font-size:20px}
 th,td{padding:6px 4px;text-align:center;border-bottom:1px solid #2c4a5c}
 .ok{color:#7ee787;font-weight:700}.bad{color:#ff8a80;font-weight:700}.na{color:#9db8c6}
 #version{text-align:center;color:#7d99aa;padding:16px}
 small{color:#9db8c6}
 </style></head><body>
-<header><h1>起飛天氣</h1><div id="status">填入限制、勾選機場與時段後按查詢</div></header>
+<header><h1>本日起飛天氣</h1><div id="status">填入限制、勾選機場與時段後按查詢</div></header>
 <section>
 <div class="row">
 <div><label>雲幕高至少（MSL 呎）</label><input id="limCeil" type="number" inputmode="numeric" placeholder="例如 1500"></div>
@@ -32,8 +32,8 @@ small{color:#9db8c6}
 <div><label>側風至多（kt）</label><input id="limXwind" type="number" inputmode="numeric" placeholder="例如 15"></div>
 </div>
 <div class="row">
-<div><label>開始日期時間</label><input id="from" type="datetime-local"></div>
-<div><label>結束日期時間</label><input id="to" type="datetime-local"></div>
+<div><label>開始時間（今日）</label><input id="from" type="time"></div>
+<div><label>結束時間（今日）</label><input id="to" type="time"></div>
 </div>
 <label>機場（可複選）</label>
 <div class="airports" id="airports"></div>
@@ -47,7 +47,7 @@ small{color:#9db8c6}
 </div>
 <div id="results"></div>
 <small>資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕），僅供參考，起飛前請以官方 METAR／TAF 為準。離線時顯示最後一次查詢結果。</small>
-<div id="version">版本 v1</div>
+<div id="version">版本 v2</div>
 </section>
 <script>
 // name, code, lat, lng, elevFt, runwayHeading
@@ -77,8 +77,9 @@ renderAirports();
   $(id).value=localStorage.getItem('tw_'+id)||'';
   $(id).addEventListener('change',()=>localStorage.setItem('tw_'+id,$(id).value));
 });
-function localInput(d){const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:00`}
-const now=new Date();$('from').value=localInput(now);$('to').value=localInput(new Date(now.getTime()+12*3600e3));
+function timeInput(d){const p=n=>String(n).padStart(2,'0');return `${p(d.getHours())}:${p(d.getMinutes())}`}
+const now=new Date();$('from').value=timeInput(now);
+$('to').value=timeInput(new Date(Math.min(new Date(now).setHours(23,59,0,0),now.getTime()+12*3600e3)));
 $('addToggle').onclick=()=>{$('addBox').style.display=$('addBox').style.display==='none'?'block':'none'};
 $('addBtn').onclick=()=>{
   const a={name:$('newName').value.trim(),code:($('newCode').value.trim()||$('newName').value.trim()).toUpperCase(),
@@ -104,7 +105,8 @@ $('query').onclick=async()=>{
   const checked=[...document.querySelectorAll('#airports input:checked')].map(c=>allAirports()[+c.dataset.i]);
   localStorage.setItem('twSel',JSON.stringify(checked.map(a=>a.code)));
   if(!checked.length){$('status').textContent='請先勾選機場';return}
-  const from=new Date($('from').value),to=new Date($('to').value);
+  const today=new Date();const mk=v=>{const[h,m]=v.split(':').map(Number);const d=new Date(today);d.setHours(h,m||0,0,0);return d};
+  const from=mk($('from').value||'00:00'),to=mk($('to').value||'23:59');
   $('status').textContent='查詢中…';
   let html='';
   for(const a of checked){
