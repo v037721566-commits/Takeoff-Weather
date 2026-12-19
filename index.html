@@ -82,9 +82,11 @@ small{color:#9db8c6}
 <button class="sub" id="addBtn">存入機場清單</button>
 </div>
 <div id="results"></div>
+<button type="button" class="sub" id="rwyArchiveBtn">跑道存檔</button>
+<div id="rwyArchive" style="display:none"></div>
 <button type="button" class="sub" id="noteToggle">說明</button>
 <small id="note" style="display:none">預測資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕；低雲量達 80% 或能見度低於 3 哩的低雲／霧天氣，再以濕度剖面推估取較低者，較保守，霧天不因低雲量低就當無雲幕），僅供參考。官方現況為民航局航空氣象服務網 METAR（台灣 18 機場，含嘉義、花蓮、金門、馬祖與離島）與 aviationweather.gov TAF（危險天氣依 ICAO 顯著天氣定義：雷暴、凍降水／凍霧、中大降水、低吹／吹塵沙雪、塵暴、沙暴、颮、漏斗雲、塵捲風、火山灰，出現即提醒並判不符合；一般霧與輕降水不在此列）（約每 20 分鐘更新，TAF 只有桃園、松山、高雄、清泉崗、台南、台東豐年、澎湖 7 個機場有資料；岡山參考台南、新竹參考桃園、屏東參考高雄、志航參考豐年，側風改用中央氣象署最近監測站即時風＋原機場跑道方向計算）。官方 METAR 每 20 分鐘存檔保留近三天，可回查危險天氣發布是否如同軟體宣告。離線時顯示最後一次查詢結果。</small>
-<div id="version">版本 v37</div>
+<div id="version">版本 v38</div>
 </section>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -288,10 +290,23 @@ function rwyVerdict(base,v,lim){
   if(base==='missing'||(lim!==''&&v===''))return '無資料';
   return '符合';
 }
+
+function rwyArchiveAdd(key,value){
+  let arc=[];try{arc=JSON.parse(localStorage.getItem('twRunwayArchive')||'[]')}catch(e){}
+  arc.push({t:Date.now(),k:key,v:value});
+  const cutoff=Date.now()-3*24*3600e3; // 與官方存檔一致保留近三天
+  arc=arc.filter(x=>x.t>=cutoff).slice(-500);
+  localStorage.setItem('twRunwayArchive',JSON.stringify(arc));
+}
+setInterval(()=>{ // 每 20 分鐘存檔一次目前填的跑道狀況（程式開著時）
+  let saved={};try{saved=JSON.parse(localStorage.getItem('twRunwayInputs')||'{}')}catch(e){}
+  for(const k in saved)if(saved[k]!=='')rwyArchiveAdd(k,saved[k]);
+},20*60*1000);
 window.rwyChange=el=>{
   let saved={};try{saved=JSON.parse(localStorage.getItem('twRunwayInputs')||'{}')}catch(e){}
   if(el.value==='')delete saved[el.dataset.k];else saved[el.dataset.k]=el.value;
   localStorage.setItem('twRunwayInputs',JSON.stringify(saved));
+  if(el.value!=='')rwyArchiveAdd(el.dataset.k,el.value);
   const bad=el.value!==''&&el.dataset.lim!==''&&+el.value<+el.dataset.lim;
   el.classList.toggle('bad',bad);
   const cell=el.closest('tr').lastElementChild;
@@ -390,6 +405,16 @@ async function fetchAirport(a){
   return r.json();
 }
 
+$('rwyArchiveBtn').onclick=()=>{
+  const box=$('rwyArchive');const show=box.style.display==='none';
+  if(show){
+    let arc=[];try{arc=JSON.parse(localStorage.getItem('twRunwayArchive')||'[]')}catch(e){}
+    const fmt=t=>new Date(t).toLocaleString('zh-TW',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Taipei'});
+    box.innerHTML=arc.length?'<div class="card"><h2>跑道狀況存檔（近三天）</h2>'+arc.slice().reverse().slice(0,100).map(x=>`<div>${fmt(x.t)}　${esc(x.k)}　跑道 ${esc(x.v)}</div>`).join('')+'</div>'
+      :'<div class="card">尚無跑道存檔，填了跑道狀況後會自動存檔</div>';
+  }
+  box.style.display=show?'':'none';
+};
 $('noteToggle').onclick=()=>{const n=$('note');const show=n.style.display==='none';n.style.display=show?'':'none';$('noteToggle').textContent=show?'收起說明':'說明';};
 $('query').onclick=async()=>{
   const limC=parseFloat($('limCeil').value),limV=parseFloat($('limVis').value),limX=parseFloat($('limXwind').value),limWx=$('limWx').value===''?NaN:+$('limWx').value,limRunway=parseFloat($('limRunway').value);
