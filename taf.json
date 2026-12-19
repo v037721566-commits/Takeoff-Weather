@@ -1,6 +1,30 @@
 {
- "updated": "2026-12-19T11:09:26.591476+00:00",
+ "updated": "2026-12-19T11:51:39.269221+00:00",
  "stations": {
+  "RCFN": {
+   "issueTime": "2026-12-19T11:00:00.000Z",
+   "rawTAF": "TAF RCFN 191100Z 1912/2012 34005KT 9999 FEW015 BKN032 BECMG 1918/1920 01010KT TEMPO 2001/2007 04013G23KT 5000 RA FEW012 BKN018",
+   "fcsts": [
+    {
+     "timeFrom": 1797681600,
+     "timeTo": 1797703200,
+     "fcstChange": null,
+     "wxString": null
+    },
+    {
+     "timeFrom": 1797703200,
+     "timeTo": 1797768000,
+     "fcstChange": "BECMG",
+     "wxString": null
+    },
+    {
+     "timeFrom": 1797728400,
+     "timeTo": 1797750000,
+     "fcstChange": "TEMPO",
+     "wxString": "RA"
+    }
+   ]
+  },
   "RCKH": {
    "issueTime": "2026-12-19T11:00:00.000Z",
    "rawTAF": "TAF RCKH 191100Z 1912/2018 35008KT 9999 FEW015 BKN032 TEMPO 2001/2006 5000 RA FEW012 BKN018",
@@ -20,80 +44,74 @@
    ]
   },
   "RCMQ": {
-   "issueTime": "2026-12-19T05:00:00.000Z",
-   "rawTAF": "TAF RCMQ 190500Z 1906/2006 01012KT 7000 -RA SCT006 BKN016 BKN030 TX25/2005Z TN15/1921Z BECMG 1907/1910 02020G30KT 5000 -RA BR SCT004 BKN010 BKN020 TEMPO 1912/1917 2400 -RA BR BKN004 BKN010 BECMG 1918/1921 7000 -RA SCT006 BKN012 BKN025 BECMG 1922/2001 9000 SCT020 BKN060 TEMPO 2002/2005 9999",
+   "issueTime": "2026-12-19T11:00:00.000Z",
+   "rawTAF": "TAF RCMQ 191100Z 1912/2012 01010KT 4000 -RA BR BKN003 OVC020 TX25/2005Z TN15/1921Z TEMPO 1913/1918 2400 -RA BR SCT006 BKN012 BKN025 BECMG 1919/1922 7000 -RA SCT008 BKN020 BKN040 BECMG 1923/2002 01020G30KT 9000 FEW010 SCT020 BKN060 BECMG 2003/2006 9999 FEW010 SCT050",
    "fcsts": [
     {
-     "timeFrom": 1797660000,
-     "timeTo": 1797663600,
-     "fcstChange": null,
-     "wxString": "-RA"
-    },
-    {
-     "timeFrom": 1797663600,
-     "timeTo": 1797703200,
-     "fcstChange": "BECMG",
-     "wxString": "-RA BR"
-    },
-    {
      "timeFrom": 1797681600,
-     "timeTo": 1797699600,
+     "timeTo": 1797706800,
+     "fcstChange": null,
+     "wxString": "-RA BR"
+    },
+    {
+     "timeFrom": 1797685200,
+     "timeTo": 1797703200,
      "fcstChange": "TEMPO",
      "wxString": "-RA BR"
     },
     {
-     "timeFrom": 1797703200,
-     "timeTo": 1797717600,
+     "timeFrom": 1797706800,
+     "timeTo": 1797721200,
      "fcstChange": "BECMG",
      "wxString": "-RA"
     },
     {
-     "timeFrom": 1797717600,
-     "timeTo": 1797746400,
+     "timeFrom": 1797721200,
+     "timeTo": 1797735600,
      "fcstChange": "BECMG",
      "wxString": "-RA"
     },
     {
-     "timeFrom": 1797732000,
-     "timeTo": 1797742800,
-     "fcstChange": "TEMPO",
-     "wxString": null
+     "timeFrom": 1797735600,
+     "timeTo": 1797768000,
+     "fcstChange": "BECMG",
+     "wxString": "-RA"
     }
    ]
   },
   "RCNN": {
-   "issueTime": "2026-12-19T05:00:00.000Z",
-   "rawTAF": "TAF RCNN 190500Z 1906/2006 36010KT 9999 FEW012 SCT020 BKN040 TX27/2005Z TN18/1920Z TEMPO 1907/1912 FEW012 SCT030 BKN060 BECMG 1913/1916 6000 -RA FEW010 BKN020 BKN040 TEMPO 1918/1923 8000 BECMG 2001/2004 9999 FEW012 BKN060",
+   "issueTime": "2026-12-19T11:00:00.000Z",
+   "rawTAF": "TAF RCNN 191100Z 1912/2012 36004KT 5000 BR FEW010 BKN020 BKN040 TX27/2005Z TN18/1920Z TEMPO 1913/1918 7000 -RA FEW010 BKN025 BKN050 BECMG 1919/1922 36014KT 7000 -RA BECMG 2003/2006 36010KT 9999 FEW012 SCT030 BKN060 TEMPO 2007/2012 FEW012 SCT030",
    "fcsts": [
     {
-     "timeFrom": 1797660000,
-     "timeTo": 1797685200,
+     "timeFrom": 1797681600,
+     "timeTo": 1797706800,
      "fcstChange": null,
-     "wxString": null
-    },
-    {
-     "timeFrom": 1797663600,
-     "timeTo": 1797681600,
-     "fcstChange": "TEMPO",
-     "wxString": null
+     "wxString": "BR"
     },
     {
      "timeFrom": 1797685200,
-     "timeTo": 1797728400,
+     "timeTo": 1797703200,
+     "fcstChange": "TEMPO",
+     "wxString": "-RA"
+    },
+    {
+     "timeFrom": 1797706800,
+     "timeTo": 1797735600,
      "fcstChange": "BECMG",
      "wxString": "-RA"
     },
     {
-     "timeFrom": 1797703200,
-     "timeTo": 1797721200,
+     "timeFrom": 1797735600,
+     "timeTo": 1797768000,
+     "fcstChange": "BECMG",
+     "wxString": "-RA"
+    },
+    {
+     "timeFrom": 1797750000,
+     "timeTo": 1797768000,
      "fcstChange": "TEMPO",
      "wxString": null
-    },
-    {
-     "timeFrom": 1797728400,
-     "timeTo": 1797746400,
-     "fcstChange": "BECMG",
-     "wxString": "-RA"
     }
    ]
   },
@@ -175,60 +193,18 @@
     }
    ]
   },
-  "RCFN": {
-   "issueTime": "2026-12-19T05:00:00.000Z",
-   "rawTAF": "TAF RCFN 190500Z 1906/2006 03005KT 9999 FEW015 BKN032 TEMPO 1906/1910 5000 RA FEW012 BKN018 BECMG 1910/1912 34005KT BECMG 1918/1920 01007KT TEMPO 2000/2006 04012G22KT 5000 RA FEW012 BKN018",
-   "fcsts": [
-    {
-     "timeFrom": 1797660000,
-     "timeTo": 1797674400,
-     "fcstChange": null,
-     "wxString": null
-    },
-    {
-     "timeFrom": 1797660000,
-     "timeTo": 1797674400,
-     "fcstChange": "TEMPO",
-     "wxString": "RA"
-    },
-    {
-     "timeFrom": 1797674400,
-     "timeTo": 1797703200,
-     "fcstChange": "BECMG",
-     "wxString": null
-    },
-    {
-     "timeFrom": 1797703200,
-     "timeTo": 1797746400,
-     "fcstChange": "BECMG",
-     "wxString": null
-    },
-    {
-     "timeFrom": 1797724800,
-     "timeTo": 1797746400,
-     "fcstChange": "TEMPO",
-     "wxString": "RA"
-    }
-   ]
-  },
   "RCQC": {
-   "issueTime": "2026-12-19T05:00:00.000Z",
-   "rawTAF": "TAF RCQC 190500Z 1906/2006 01020G30KT 9999 SCT006 BKN012 BKN020 TX23/2005Z TN20/1921Z TEMPO 1907/1912 8000 -RA SCT006 BKN010 BKN020 BECMG 1913/1916 01022G32KT 8000 -RA SCT004 BKN008 BKN016 TEMPO 1918/1923 9999 FEW012 BKN020 BKN040 BECMG 2000/2003 9999 FEW012 BKN020",
+   "issueTime": "2026-12-19T11:00:00.000Z",
+   "rawTAF": "TAF RCQC 191100Z 1912/2012 01016KT 3000 RA BR SCT004 BKN008 OVC016 TX23/2005Z TN20/1921Z BECMG 1914/1917 01022G32KT 8000 -RA SCT004 BKN008 BKN016 TEMPO 1918/1923 9999 FEW012 BKN020 BKN040 BECMG 2000/2003 9999 FEW012 BKN020",
    "fcsts": [
     {
-     "timeFrom": 1797660000,
-     "timeTo": 1797685200,
+     "timeFrom": 1797681600,
+     "timeTo": 1797688800,
      "fcstChange": null,
-     "wxString": null
+     "wxString": "RA BR"
     },
     {
-     "timeFrom": 1797663600,
-     "timeTo": 1797681600,
-     "fcstChange": "TEMPO",
-     "wxString": "-RA"
-    },
-    {
-     "timeFrom": 1797685200,
+     "timeFrom": 1797688800,
      "timeTo": 1797724800,
      "fcstChange": "BECMG",
      "wxString": "-RA"
@@ -241,7 +217,7 @@
     },
     {
      "timeFrom": 1797724800,
-     "timeTo": 1797746400,
+     "timeTo": 1797768000,
      "fcstChange": "BECMG",
      "wxString": "-RA"
     }
