@@ -93,7 +93,7 @@ table.byTime .rowName{position:sticky;left:0;z-index:1;min-width:64px;width:64px
 <div id="rwyArchive" style="display:none"></div>
 <button type="button" class="sub" id="noteToggle">說明</button>
 <small id="note" style="display:none">預測資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕；低雲量達 80% 或能見度低於 3 哩的低雲／霧天氣，再以濕度剖面推估取較低者，較保守，霧天不因低雲量低就當無雲幕），僅供參考。官方現況為民航局航空氣象服務網 METAR（台灣 18 機場，含嘉義、花蓮、金門、馬祖與離島）與 aviationweather.gov TAF（危險天氣依 ICAO 顯著天氣定義：雷暴、凍降水／凍霧、中大降水、低吹／吹塵沙雪、塵暴、沙暴、颮、漏斗雲、塵捲風、火山灰，出現即提醒並判不符合；一般霧與輕降水不在此列）（約每 20 分鐘更新，TAF 只有桃園、松山、高雄、清泉崗、台南、台東豐年、澎湖 7 個機場有資料；岡山參考台南、新竹參考桃園、屏東參考高雄、志航參考豐年，側風改用中央氣象署最近監測站即時風＋原機場跑道方向計算）。官方 METAR 每 20 分鐘存檔保留近三天，可回查危險天氣發布是否如同軟體宣告。離線時顯示最後一次查詢結果。</small>
-<div id="version">版本 v43</div>
+<div id="version">版本 v44</div>
 </section>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -235,19 +235,26 @@ async function fetchOfficial(file){
 
 // 天氣情況文字：預報用 Open-Meteo weather_code，官方用 METAR 電碼
 function wxCodeText(c){return {0:'晴',1:'大致晴',2:'多雲',3:'陰',45:'霧',48:'霧',51:'毛毛雨',53:'毛毛雨',55:'毛毛雨',56:'凍毛毛雨',57:'凍毛毛雨',61:'小雨',63:'雨',65:'大雨',66:'凍雨',67:'凍雨',71:'小雪',73:'雪',75:'大雪',77:'雪粒',80:'偶小雨',81:'陣雨',82:'大陣雨',85:'陣雪',86:'陣雪',95:'雷暴',96:'雷暴冰雹',99:'雷暴冰雹'}[c]||'—'}
-const WX_SEV={'晴':0,'大致晴':1,'多雲':2,'陰':3,'偶小雨':4,'小雨':5,'毛毛雨':5,'雨':6,'小雪':6,'大雨':7,'雪':7,'陣雨':8,'凍雨':8,'凍毛毛雨':8,'大陣雨':9,'大雪':9,'雷雨':9,'雷暴':9,'雷暴冰雹':10,'陣雪':8,'雪粒':7,'靄':10,'霾':10,'霧':11,'颮':11,'漏斗雲':11};
+const WX_SEV={'晴':0,'大致晴':1,'多雲':2,'陰':3,'偶小雨':4,'小雨':5,'毛毛雨':5,'雨':6,'小雪':6,'大雨':7,'雪':7,'陣雨':8,'凍雨':8,'凍毛毛雨':8,'大陣雨':9,'大雪':9,'雷雨':9,'雷暴':9,'雷暴冰雹':10,'陣雪':8,'雪粒':7,'靄':10,'霾':10,'霧':11,'颮':11,'漏斗雲':11,'塵捲風':11,'火山灰':11,'塵暴':11,'沙暴':11,'冰雹':9};
 function wxSeverity(text){let m=null;for(const part of String(text||'').split('、')){const v=WX_SEV[part];if(v!=null)m=m==null?v:Math.max(m,v)}return m}
 function wxMetarText(wx){
   const t=(wx||'').toUpperCase();if(!t.trim())return '晴';
   const parts=[];
   if(/TS/.test(t)&&/RA/.test(t))parts.push('雷雨');else if(/TS/.test(t))parts.push('雷暴');
-  if(/\+RA/.test(t))parts.push('大雨');else if(/-RA/.test(t))parts.push('小雨');else if(/SHRA/.test(t)&&!/TS/.test(t))parts.push('陣雨');else if(/RA/.test(t)&&!/TS/.test(t))parts.push('雨');
+  if(/VCSH/.test(t)&&!/RA/.test(t))parts.push('偶小雨'); // 附近有陣雨（VCSH 無 RA 電碼，舊版顯示「—」且未判斷卻放行）
+  else if(/\+SHRA/.test(t))parts.push('大陣雨');else if(/-SHRA/.test(t))parts.push('偶小雨');
+  else if(/\+RA/.test(t))parts.push('大雨');else if(/-RA/.test(t))parts.push('小雨');else if(/SHRA/.test(t)&&!/TS/.test(t))parts.push('陣雨');else if(/RA/.test(t)&&!/TS/.test(t))parts.push('雨');
   if(/DZ/.test(t))parts.push('毛毛雨');
-  if(/SN/.test(t))parts.push('雪');
+  if(/\+SN/.test(t))parts.push('大雪');else if(/-SN/.test(t))parts.push('小雪');else if(/SN/.test(t))parts.push('雪');
+  if(/GR/.test(t))parts.push('冰雹');
   if(/FG/.test(t))parts.push('霧');else if(/BR/.test(t))parts.push('靄');
   if(/SQ/.test(t))parts.push('颮');
   if(/FC/.test(t))parts.push('漏斗雲');
   if(/HZ/.test(t))parts.push('霾');
+  if(/(^|\s|VC)PO(\s|$)/.test(t))parts.push('塵捲風');
+  if(/(^|\s|VC)VA(\s|$)/.test(t))parts.push('火山灰');
+  if(/(^|\s|\+|VC)DS(\s|$)/.test(t))parts.push('塵暴');
+  if(/(^|\s|\+|VC)SS(\s|$)/.test(t))parts.push('沙暴');
   return parts.length?parts.join('、'):'—';
 }
 function dangerWx(wx){
@@ -310,7 +317,7 @@ function updateVerdictCells(key,value,base,lim){
 function rwyArchiveAdd(key,value){
   let arc=[];try{arc=JSON.parse(localStorage.getItem('twRunwayArchive')||'[]')}catch(e){}
   const ex=arc.find(x=>x.k===key); // 同一格回存同一筆，不疊筆
-  if(ex){ex.t=Date.now();ex.v=value}else arc.push({t:Date.now(),k:key,v:value});
+  if(ex){if(String(ex.v)!==String(value)){ex.t=Date.now();ex.v=value}}else arc.push({t:Date.now(),k:key,v:value}); // 值沒變不刷新時間，否則每20分鐘存檔把舊筆一直續命、繞過近三天保留
   const cutoff=Date.now()-3*24*3600e3; // 與官方存檔一致保留近三天
   arc=arc.filter(x=>x.t>=cutoff).slice(-500);
   localStorage.setItem('twRunwayArchive',JSON.stringify(arc));
@@ -322,9 +329,9 @@ setInterval(()=>{ // 每 20 分鐘存檔一次目前填的跑道狀況（程式�
 
 window.rwyArchiveEdit=el=>{
   let arc=[];try{arc=JSON.parse(localStorage.getItem('twRunwayArchive')||'[]')}catch(e){}
-  const rec=arc[+el.dataset.arc];if(!rec)return;
+  const recIdx=arc.findIndex(x=>x.k===el.dataset.arcKey);const rec=arc[recIdx];if(!rec)return; // 以 key 找筆，不用列號：清空一筆後列號位移會改錯筆
   if(el.value!==''&&!rwyValid(el.value)){el.value=rec.v;$('status').textContent='跑道狀況要填 0～6 的整數';return}
-  if(el.value==='')arc.splice(+el.dataset.arc,1);else{rec.v=el.value;rec.t=Date.now()} // 回存到紀錄；清空則移除該筆
+  if(el.value==='')arc.splice(recIdx,1);else{rec.v=el.value;rec.t=Date.now()} // 回存到紀錄；清空則移除該筆
   localStorage.setItem('twRunwayArchive',JSON.stringify(arc));
   // 同步查詢結果裡同一格跑道欄與判斷（轉置後判斷格以 data-vk 對應，不在同一列）
   const saved=rwySaved();
@@ -337,6 +344,7 @@ window.rwyArchiveEdit=el=>{
     inp.classList.toggle('bad',bad);
     updateVerdictCells(rec.k,el.value,inp.dataset.base,inp.dataset.lim);
   });
+  const arcBox=$('rwyArchive');if(arcBox&&arcBox.style.display!=='none'){$('rwyArchiveBtn').click();$('rwyArchiveBtn').click();} // 重繪存檔清單，清空的那列消失、其餘列對應正確
 };
 window.rwyChange=el=>{
   const saved=rwySaved();
@@ -361,7 +369,7 @@ function metarRecord(a,metar,cwa,limC,limV,limX,limWx,tafBad,limRunway){
   const t=new Date(m.reportTime);
   const hhmm=isNaN(t)?'':t.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Taipei'});
   const ceilArr=(m.clouds||[]).filter(c=>(c.cover==='BKN'||c.cover==='OVC'||c.cover==='OVX')&&c.base!=null).map(c=>c.base);
-  const rawBody=String(m.rawOb||'').split(/\bRMK\b/)[0];
+  const rawBody=String(m.rawOb||'').split(/\b(?:RMK|NOSIG|BECMG|TEMPO|PROB\d*)\b/)[0]; // 趨勢預報（TEMPO/BECMG）不算現況，否則趨勢的雲幕/雷雨會誤判這一報
   for(const mm of rawBody.matchAll(/\b(?:BKN|OVC)(\d{3})(?:CB|TCU)?\b/g))ceilArr.push(parseInt(mm[1],10)*100);
   const vv=rawBody.match(/\bVV(\d{3})\b/);
   if(vv)ceilArr.push(parseInt(vv[1],10)*100);
@@ -392,10 +400,10 @@ function metarRecord(a,metar,cwa,limC,limV,limX,limWx,tafBad,limRunway){
   const danger=dangerWx((m.wxString||'')+' '+rawBody);
   const wxTxt=wxMetarText((m.wxString||'')+' '+rawBody);const wxSev=wxSeverity(wxTxt);
   const fail=(!isNaN(limC)&&ceil!=null&&ceil<limC)||(!isNaN(limV)&&!isNaN(vis)&&vis<limV)||(!isNaN(limX)&&xMax!=null&&xMax>limX)||(!isNaN(limWx)&&wxSev!=null&&wxSev>=limWx)||danger.length>0||tafBad;
-  const missing=(!isNaN(limV)&&isNaN(vis))||(!isNaN(limX)&&xMax==null);
+  const missing=(!isNaN(limV)&&isNaN(vis))||(!isNaN(limX)&&xMax==null)||(!isNaN(limWx)&&wxSev==null); // 天氣電碼看不懂（—）時未判斷，不放行也不判不符合
   const base=fail?'fail':missing?'missing':'ok';
   const key=a.code+'-off-'+ymdTaipei(t)+'T'+hhmm;
-  return{hhmm,key,base,
+  return{hhmm,key,base,t:t.getTime(),
     ceil:{txt:ceil==null?'無':ceil,bad:!isNaN(limC)&&ceil!=null&&ceil<limC},
     vis:{txt:visTxt,bad:!isNaN(limV)&&!isNaN(vis)&&vis<limV},
     xw:{txt:xw==null?'—':xw.toFixed(0)+(gustX!=null&&gustX>xw+1?'('+gustX.toFixed(0)+')':''),bad:!isNaN(limX)&&xMax!=null&&xMax>limX},
@@ -421,11 +429,11 @@ function histRecords(a,hist,from,to,limC,limV,limX,limWx,taf,limRunway){
     const danger=dangerWx(wx);
     const wxTxt=wxMetarText(wx);const wxSev=wxSeverity(wxTxt);const tafBad=tafDanger(a,taf).some(p=>p.from*1000<=t.getTime()&&p.to*1000>t.getTime());
     const fail=(!isNaN(limC)&&ceil!=null&&ceil<limC)||(!isNaN(limV)&&vis!=null&&vis<limV)||(!isNaN(limX)&&xMax!=null&&xMax>limX)||(!isNaN(limWx)&&wxSev!=null&&wxSev>=limWx)||danger.length>0||tafBad;
-    const missing=(!isNaN(limV)&&vis==null)||(!ref&&!isNaN(limX)&&xMax==null); // 參考機場側風無存檔、未判斷（下方有註明），不因此整欄判無資料
+    const missing=(!isNaN(limV)&&vis==null)||(!ref&&!isNaN(limX)&&xMax==null)||(!isNaN(limWx)&&wxSev==null); // 參考機場側風無存檔、未判斷（下方有註明），不因此整欄判無資料
     const base=fail?'fail':missing?'missing':'ok';
     const key=a.code+'-off-'+ymdTaipei(t)+'T'+hhmm;
     if(danger.length)dangerLines+=`<div class="bad dangerAlert">⚠ ${hhmm} METAR 危險天氣：${danger.join('、')}，判不符合</div>`;
-    return{hhmm,key,base,
+    return{hhmm,key,base,t:t.getTime(),
       ceil:{txt:ceil==null?'無':ceil,bad:!isNaN(limC)&&ceil!=null&&ceil<limC},
       vis:{txt:vis==null?'—':(vis>=6.21?'6+':vis.toFixed(1)),bad:!isNaN(limV)&&vis!=null&&vis<limV},
       xw:{txt:xw==null?'—':xw.toFixed(0)+(gustX!=null&&gustX>xw+1?'('+gustX.toFixed(0)+')':''),bad:!isNaN(limX)&&xMax!=null&&xMax>limX},
@@ -471,9 +479,10 @@ $('rwyArchiveBtn').onclick=()=>{
   const box=$('rwyArchive');const show=box.style.display==='none';
   if(show){
     let arc=[];try{arc=JSON.parse(localStorage.getItem('twRunwayArchive')||'[]')}catch(e){}
+    arc=arc.filter(x=>x.t>=Date.now()-3*24*3600e3);localStorage.setItem('twRunwayArchive',JSON.stringify(arc)); // 查閱時也清掉超過近三天的舊筆
     const fmt=t=>new Date(t).toLocaleString('zh-TW',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Taipei'});
     const label=k=>{const m=String(k).match(/^([A-Z0-9]+)-(off|fc)-(.+)$/);if(!m)return k;const a=allAirports().find(x=>x.code===m[1]);const when=m[3].length>5?m[3].slice(5,10).replace('-','/')+' '+m[3].slice(11,16):m[3];return (a?a.name+'（'+m[1]+'）':m[1])+(m[2]==='fc'?' 預報 ':' 官方 ')+when};
-    box.innerHTML=arc.length?'<div class="card"><h2>跑道狀況存檔（近三天）</h2>'+arc.map((x,i)=>({x,i})).reverse().slice(0,100).map(({x,i})=>`<div>${fmt(x.t)}　${esc(label(x.k))}　跑道 <input class="rwyIn" type="number" inputmode="numeric" min="0" max="6" value="${esc(x.v)}" data-arc="${i}" onchange="rwyArchiveEdit(this)"></div>`).join('')+'</div>'
+    box.innerHTML=arc.length?'<div class="card"><h2>跑道狀況存檔（近三天）</h2>'+arc.map((x,i)=>({x,i})).reverse().slice(0,100).map(({x,i})=>`<div>${fmt(x.t)}　${esc(label(x.k))}　跑道 <input class="rwyIn" type="number" inputmode="numeric" min="0" max="6" value="${esc(x.v)}" data-arc-key="${esc(x.k)}" onchange="rwyArchiveEdit(this)"></div>`).join('')+'</div>'
       :'<div class="card">尚無跑道存檔，填了跑道狀況後會自動存檔</div>';
   }
   box.style.display=show?'':'none';
@@ -484,6 +493,7 @@ $('query').onclick=async()=>{
   const checked=allAirports().filter(a=>selected.has(a.code));
   localStorage.setItem('twSel',JSON.stringify(checked.map(a=>a.code)));
   if(!checked.length){$('status').textContent='請先勾選機場';return}
+  if(!isNaN(limRunway)&&(!Number.isInteger(limRunway)||limRunway<0||limRunway>6)){$('status').textContent='跑道狀況條件要填 0～6 的整數';return}
   if(isNaN(limC)&&isNaN(limV)&&isNaN(limX)&&isNaN(limWx)&&isNaN(limRunway)){$('status').textContent='請先填至少一個起飛限制，不然無法判斷符合與否';return}
   const today=new Date();const mk=v=>{const[h,m]=v.split(':').map(Number);const d=new Date(today);d.setHours(h,m||0,0,0);return d};
   const from=mk($('from').value||'00:00');
@@ -513,10 +523,10 @@ $('query').onclick=async()=>{
       return{note:a.code==='RCXY'?'此機場無 METAR 資料':'此時段無資料',records:[]};
     let out=histRecords(a,hist,from,new Date(Math.min(to.getTime(),nowMs+30*60000)),limC,limV,limX,limWx,taf,limRunway);
     if(latestIn&&!histHas){
-      const tafBadWin=tafDanger(a,taf).some(p=>p.from*1000<to.getTime()&&p.to*1000>from.getTime()); // 時段內出現 TAF 危險天氣，官方資料也判不符合
+      const tafBadWin=tafDanger(a,taf).some(p=>p.from*1000<=mt&&p.to*1000>mt); // 最新一報只看該報時間是否在 TAF 危險時段（與存檔逐筆一致）；時段內稍後的危險由上方警示與預報欄判不符合
       const latest=metarRecord(a,metar,cwa,limC,limV,limX,limWx,tafBadWin,limRunway);
       if(latest.hhmm){ // 最新一報尚未存檔：併入同一組紀錄，不重複顯示
-        out.records=(out.records||[]).concat(latest).sort((x,y)=>x.hhmm<y.hhmm?-1:1);
+        out.records=(out.records||[]).concat(latest).sort((x,y)=>(x.t||0)-(y.t||0)); // 以實際時間排序，跨午夜 00:xx 不會排到 23:xx 前面
         out.notes=(out.notes||'')+(latest.notes||'');out.dangerNotes=(out.dangerNotes||'')+(latest.dangerNotes||'');
         if(out.records.length)delete out.note;
       }else if(!out.records||!out.records.length)out={note:latest.note||out.note,records:[]};
@@ -526,6 +536,7 @@ $('query').onclick=async()=>{
   const offByCode={},fcByCode={};let success=0,nextDay=false;
   for(const a of checked){
     offByCode[a.code]=officialData(a);
+    if((offByCode[a.code].records||[]).some(r=>r.t&&new Date(r.t).getDate()!==from.getDate()))nextDay=true; // 官方欄跨午夜也要標次日（預報查詢失敗時也一樣）
     try{
       const d=await fetchAirport(a),h=d.hourly;
       const records=[];
@@ -550,15 +561,17 @@ $('query').onclick=async()=>{
         }
         const xw=(h.wind_direction_10m[i]!=null&&h.wind_speed_10m[i]!=null)?xwind(h.wind_direction_10m[i],h.wind_speed_10m[i],a.rwy):null;
         const gustX=(h.wind_direction_10m[i]!=null&&h.wind_gusts_10m[i]!=null)?xwind(h.wind_direction_10m[i],h.wind_gusts_10m[i],a.rwy):null;
-        const cOk=isNaN(limC)||noCeil||(ceil!=null&&ceil>=limC);
-        const vOk=isNaN(limV)||(visMi!=null&&visMi>=limV);
+        const cMiss=!isNaN(limC)&&!noCeil&&ceil==null,vMiss=!isNaN(limV)&&visMi==null;
+        const cOk=isNaN(limC)||noCeil||ceil==null||ceil>=limC;
+        const vOk=isNaN(limV)||visMi==null||visMi>=limV;
         const xMax=xw==null?null:Math.max(xw,gustX==null?xw:gustX); // 陣風側風也計入限制
-        const xOk=isNaN(limX)||(xMax!=null&&xMax<=limX);
+        const xMiss=!isNaN(limX)&&xMax==null;
+        const xOk=isNaN(limX)||xMax==null||xMax<=limX;
         const tafBad=t.getTime()+3600e3>nowMs&&tafDanger(a,taf).some(p=>p.from*1000<t.getTime()+3600e3&&p.to*1000>t.getTime()); // TAF 危險天氣時段內一律不符合；已過去的列看存檔 METAR，不拿現在的 TAF 回頭判過去
-        const wxTxt=wxCodeText(h.weather_code?h.weather_code[i]:null);const wxSev=wxSeverity(wxTxt);const wxOk=isNaN(limWx)||(wxSev!=null&&wxSev<limWx);
-        const ok=cOk&&vOk&&xOk&&wxOk&&!tafBad;const base=ok?'ok':'fail';
+        const wxTxt=wxCodeText(h.weather_code?h.weather_code[i]:null);const wxSev=wxSeverity(wxTxt);const wxMiss=!isNaN(limWx)&&wxSev==null;const wxOk=isNaN(limWx)||wxSev==null||wxSev<limWx;
+        const ok=cOk&&vOk&&xOk&&wxOk&&!tafBad;const base=!ok?'fail':(cMiss||vMiss||xMiss||wxMiss)?'missing':'ok'; // 預報缺資料判無資料，不判不符合也不放行（與官方一致）
         const key=a.code+'-fc-'+h.time[i];
-        records.push({hhmm:h.time[i].slice(11,16),key,base,
+        records.push({hhmm:h.time[i].slice(11,16),key,base,t:t.getTime(),
           ceil:{txt:noCeil?'無':ceil==null?'無資料':Math.round(ceil),bad:!cOk},
           vis:{txt:visMi==null?'—':visMi.toFixed(1),bad:!vOk},
           xw:{txt:xw==null?'—':xw.toFixed(0)+(gustX!=null&&gustX>xw+1?'('+gustX.toFixed(0)+')':''),bad:!xOk},
@@ -591,7 +604,9 @@ if(last&&(/\d{2}-\d{2}\s\d{2}:\d{2}/.test(last)||localStorage.getItem('twLastVer
   localStorage.removeItem('twLast');localStorage.removeItem('twLastTime');last=null;
   $('status').textContent='已更新，請重新查詢';
 }
-if(last){$('results').innerHTML=last;const lt=localStorage.getItem('twLastTime');$('status').textContent='顯示最後一次查詢結果'+(lt?'（'+lt+'）':'')+'，按查詢更新'}
+if(last){$('results').innerHTML=last;const lt=localStorage.getItem('twLastTime');$('status').textContent='顯示最後一次查詢結果'+(lt?'（'+lt+'）':'')+'，按查詢更新';
+  const savedRwy=rwySaved();document.querySelectorAll('.rwyIn[data-k]').forEach(inp=>{const v=savedRwy[inp.dataset.k]!=null?savedRwy[inp.dataset.k]:'';inp.value=v;inp.classList.toggle('bad',v!==''&&inp.dataset.lim!==''&&+v<+inp.dataset.lim);updateVerdictCells(inp.dataset.k,v,inp.dataset.base,inp.dataset.lim)}); // 還原舊結果時跑道欄與判斷以已存值為準，不顯示查詢當下的舊值
+}
 $('exportBtn').onclick=async()=>{
   let rwyIn={},rwyArc=[];try{rwyIn=JSON.parse(localStorage.getItem('twRunwayInputs')||'{}')}catch(e){}try{rwyArc=JSON.parse(localStorage.getItem('twRunwayArchive')||'[]')}catch(e){}
   const data={presets:myPresets,airports:custom,selected:[...selected],runwayInputs:rwyIn,runwayArchive:rwyArc};
