@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-19T02:42:13.371606+00:00",
+ "updated": "2026-12-19T03:38:29.261204+00:00",
  "stations": {
   "C0SB2": {
    "name": "富岡",
    "date": "12/19",
-   "time": "10:00",
+   "time": "11:00",
    "wdir": 45,
    "wdirText": "東北",
    "wspdKt": 12.1,
@@ -13,28 +13,28 @@
   "C0D67": {
    "name": "海天一線",
    "date": "12/19",
-   "time": "10:00",
+   "time": "11:00",
    "wdir": 45,
    "wdirText": "東北",
-   "wspdKt": 10.5,
-   "wgstKt": 22.4
+   "wspdKt": 11.1,
+   "wgstKt": 21.0
   },
   "C0V66": {
    "name": "岡山",
    "date": "12/19",
-   "time": "10:00",
-   "wdir": 337.5,
-   "wdirText": "北北西",
-   "wspdKt": 1.0,
+   "time": "11:00",
+   "wdir": 315,
+   "wdirText": "西北",
+   "wspdKt": 1.2,
    "wgstKt": null
   },
   "C0V91": {
    "name": "大樹",
    "date": "12/19",
-   "time": "10:00",
-   "wdir": 67.5,
-   "wdirText": "東北東",
-   "wspdKt": 1.4,
+   "time": "11:00",
+   "wdir": 292.5,
+   "wdirText": "西北西",
+   "wspdKt": 5.2,
    "wgstKt": null
   }
  }
