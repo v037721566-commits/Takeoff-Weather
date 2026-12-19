@@ -158,7 +158,7 @@ function renderLoad(){
   document.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{
     const pr=allPresets()[+b.dataset.load];
     $('loadBox').style.display='none';
-    if(pr.vis==null){$('status').textContent='自設：直接改下面數字';return}
+    if(+b.dataset.load===0){$('status').textContent='自設：直接改下面數字';return}
     $('limVis').value=pr.vis!=null?pr.vis:'';$('limCeil').value=pr.ceil!=null?pr.ceil:'';
     $('limXwind').value=pr.xwind!=null?pr.xwind:''; // 條件沒存側風就清掉，不留上一個條件的側風數字誤判
     localStorage.setItem('tw_limVis',$('limVis').value);localStorage.setItem('tw_limCeil',$('limCeil').value);
