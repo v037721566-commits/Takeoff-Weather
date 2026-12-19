@@ -51,7 +51,7 @@ jobs:
                   vv = _re.search(r"\bVV(\d{3})\b", body)
                   if vv:
                       clouds.append({"cover": "OVX", "base": int(vv.group(1)) * 100})
-                  wx = [t for t in body.split() if _re.fullmatch(r"[+-]?(VC)?(TS|SH|FZ|MI|BC|PR|DR|BL)?(RA|SN|DZ|GR|GS|PL|IC|FG|BR|HZ|FU|VA|DU|SA|SQ|FC|SS|DS|PO)+", t) or _re.fullmatch(r"[+-]?(VC)?TS", t)]
+                  wx = [t for t in body.split() if _re.fullmatch(r"[+-]?(VC)?(TS|SH|FZ|MI|BC|PR|DR|BL)?(RA|SN|DZ|GR|GS|PL|IC|SG|UP|FG|BR|HZ|FU|VA|DU|SA|PY|SQ|FC|SS|DS|PO)+", t) or _re.fullmatch(r"[+-]?(VC)?(TS|SH)", t)]  # VCSH 無降水碼也要留，否則存檔天氣漏判
                   vis = s.get("VIS")
                   metar[s["STID"]] = {"reportTime": s.get("datatime"), "wdir": s.get("WDIR"), "wspd": s.get("WDSD"), "wgst": s.get("GUST"),
                                       "visib": "6+" if vis is not None and vis >= 9999 else (round(vis / 1609.34, 2) if vis is not None else None),
@@ -125,16 +125,25 @@ jobs:
               try: dt = datetime.datetime.fromisoformat(m["reportTime"].replace("Z", "+00:00"))
               except Exception: continue
               ceils = [c["base"] for c in m.get("clouds") or [] if c.get("cover") in ("BKN", "OVC", "OVX") and c.get("base") is not None]
-              raw = (m.get("rawOb") or "").split("RMK")[0]
+              raw = re.split(r"\b(BECMG|TEMPO|INTER|NOSIG|RMK|PROB\d*)\b", m.get("rawOb") or "")[0]  # 趨勢雲幕不算現況，否則 TEMPO 的低雲幕會污染存檔判斷
               ceils += [int(h) * 100 for h in re.findall(r"\b(?:BKN|OVC)(\d{3})(?:CB|TCU)?\b", raw)]
               vv = re.search(r"\bVV(\d{3})\b", raw)
               if vv: ceils.append(int(vv.group(1)) * 100)
               vis = m.get("visib")
-              vis = 6.21 if vis == "6+" else (float(vis) if vis is not None else None)
+              if vis == "6+": vis = 6.21
+              elif vis is None: vis = None
+              else:
+                  try: vis = float(vis)
+                  except (TypeError, ValueError):  # 分數哩如 3/4、1 1/2
+                      fm = re.fullmatch(r"[MP<]?\s*(?:(\d+)\s+)?(\d+)/(\d+)", str(vis).strip())
+                      vis = (int(fm.group(1) or 0) + int(fm.group(2)) / int(fm.group(3))) if fm else None
+              ceil_unknown = not ceils and (bool(re.search(r"\b(?:BKN|OVC|VV)///", raw))
+                  or any(c.get("cover") in ("BKN", "OVC", "OVX") and c.get("base") is None for c in m.get("clouds") or [])
+                  or not (m.get("clouds") or re.search(r"\b(?:FEW|SCT|BKN|OVC|VV|CAVOK|NSC|SKC|NCD)", raw)))  # 雲幕未知記 -1，與無雲幕 null 分開
               wdir = -1 if m.get("wdir") == "VRB" else m.get("wdir")
-              add(code, dt, min(ceils) if ceils else None, vis, wdir, m.get("wspd"), m.get("wgst"), m.get("wxString") or "")
+              add(code, dt, min(ceils) if ceils else (-1 if ceil_unknown else None), vis, wdir, m.get("wspd"), m.get("wgst"), m.get("wxString") or "")
           # 2) IEM 回補 7 機場
-          WXRE = re.compile(r"^[+-]?(VC)?(TS|SH|FZ|MI|BC|PR|DR|BL)?(RA|SN|DZ|GR|GS|PL|IC|FG|BR|HZ|FU|VA|DU|SA|SQ|FC|SS|DS|PO)+$|^[+-]?(VC)?TS$")
+          WXRE = re.compile(r"^[+-]?(VC)?(TS|SH|FZ|MI|BC|PR|DR|BL)?(RA|SN|DZ|GR|GS|PL|IC|SG|UP|FG|BR|HZ|FU|VA|DU|SA|PY|SQ|FC|SS|DS|PO)+$|^[+-]?(VC)?(TS|SH)$")
           for code in ["RCTP", "RCSS", "RCKH", "RCMQ", "RCNN", "RCFN", "RCQC"]:
               q = urllib.parse.urlencode({"station": code, "data": "metar",
                   "year1": cutoff.year, "month1": cutoff.month, "day1": cutoff.day,
@@ -154,7 +163,8 @@ jobs:
                   if wm:
                       wdir = -1 if wm.group(1) == "VRB" else int(wm.group(1))
                       wspd = int(wm.group(2)); wgst = int(wm.group(3)) if wm.group(3) else None
-                  vm = re.search(r"\b(\d{4})\b(?=.*\b(?:FEW|SCT|BKN|OVC|VV|CAVOK|NSC|SKC)\b)", raw) or re.search(r"\b(9999|\d{4})\s", raw)
+                  raw_norvr = re.sub(r"\bR\d{2}[LCR]?/[MP]?\d{4}(?:V\d{4})?FT\b", " ", raw)  # RVR 不是能見度，不可誤抓
+                  vm = re.search(r"\b(\d{4})\b(?=.*\b(?:FEW|SCT|BKN|OVC|VV|CAVOK|NSC|SKC)\b)", raw_norvr) or re.search(r"\b(9999|\d{4})\s", raw_norvr)
                   vis = None
                   if "CAVOK" in raw: vis = 6.21
                   elif vm:
@@ -163,7 +173,8 @@ jobs:
                   vv = re.search(r"\bVV(\d{3})\b", raw)
                   if vv: ceils.append(int(vv.group(1)) * 100)
                   wx = " ".join(t for t in raw.split() if WXRE.match(t))
-                  add(code, dt, min(ceils) if ceils else None, vis, wdir, wspd, wgst, wx); n += 1
+                  ceil_unknown = not ceils and (bool(re.search(r"\b(?:BKN|OVC|VV)///", raw)) or not re.search(r"\b(?:FEW|SCT|BKN|OVC|VV|CAVOK|NSC|SKC|NCD)", raw))
+                  add(code, dt, min(ceils) if ceils else (-1 if ceil_unknown else None), vis, wdir, wspd, wgst, wx); n += 1
               print("IEM", code, n)
           # 3) 寫出（只留近三天）並清掉過期月份檔
           for key, stations in months.items():
