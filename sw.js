@@ -1,10 +1,10 @@
-const C='takeoff-weather-v53';
+const C='takeoff-weather-v54';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon.svg','./metar.json','./taf.json','./cwa.json','./apple-touch-icon.png','./icon-192.png','./icon-512.png','https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
   const hn=new URL(e.request.url).hostname;
-  if(hn==='api.open-meteo.com'||hn==='images.weserv.nl')return; // 天氣與雷達回波不快取，離線不把舊資料當新的，也免得大圖塞爆快取
+  if(hn==='api.open-meteo.com'||hn==='www.cwa.gov.tw'||hn==='watchapp.ncdr.nat.gov.tw')return; // 天氣預報與雷達回波／衛星雲圖原網站不快取，離線不把舊資料當新的
   e.respondWith(fetch(e.request).then(r=>{
     if(r.ok||r.type==='opaque'){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp))}
     return r;
