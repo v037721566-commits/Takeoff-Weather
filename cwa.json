@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20T03:18:52.614890+00:00",
+ "updated": "2026-12-20T04:04:24.175438+00:00",
  "stations": {
   "C0SB2": {
    "name": "富岡",
@@ -8,7 +8,7 @@
    "wdir": 45,
    "wdirText": "東北",
    "wspdKt": 18.5,
-   "wgstKt": null
+   "wgstKt": 33.6
   },
   "C0D67": {
    "name": "海天一線",
@@ -26,7 +26,7 @@
    "wdir": 22.5,
    "wdirText": "北北東",
    "wspdKt": 5.8,
-   "wgstKt": null
+   "wgstKt": 24.7
   },
   "C0V91": {
    "name": "大樹",
@@ -35,7 +35,7 @@
    "wdir": 337.5,
    "wdirText": "北北西",
    "wspdKt": 6.8,
-   "wgstKt": null
+   "wgstKt": 17.3
   }
  }
 }
