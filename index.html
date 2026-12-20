@@ -59,9 +59,9 @@ table.byTime .rowName{position:sticky;left:0;z-index:1;min-width:64px;width:64px
 <div class="box"><label>查詢判斷方式</label>
 <div class="presetRow"><button type="button" id="modeStd">內建機場標準</button><button type="button" id="modeCustom">自訂條件</button></div>
 </div>
-<div id="stdTypeWrap" class="box" style="display:none"><label>起飛條件</label><div class="presetRow"><button type="button" id="stdTypeGeneral">一般</button><button type="button" id="stdTypeEngine">發動機/安控</button></div></div>
+<div id="stdTypeWrap" class="box" style="display:none"><label>起飛條件</label><div class="presetRow"><button type="button" id="stdTypeGeneral">一般</button><button type="button" id="stdTypeEngine">發動機/安控/出廠</button></div></div>
 <div id="customCondWrap" class="box">
-<label>天氣條件<span id="condName"></span></label>
+<label>起飛條件<span id="condName"></span></label>
 <div class="row">
 <div style="flex:none"><button type="button" class="sub" id="condToggle" style="margin:6px 0;width:64px"><span>⌃</span></button></div>
 <div id="loadWrap"><button type="button" class="sub" id="loadBtn" style="margin:6px 0" tabindex="-1">載入</button><select id="loadSel" aria-label="選擇條件"></select></div>
@@ -136,7 +136,7 @@ table.byTime .rowName{position:sticky;left:0;z-index:1;min-width:64px;width:64px
 <div id="rwyArchive" style="display:none"></div>
 <button type="button" class="sub" id="noteToggle">說明</button>
 <small id="note" style="display:none">預測資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕；低雲量達 80% 或能見度低於 3 哩的低雲／霧天氣，再以濕度剖面推估取較低者，較保守，霧天不因低雲量低就當無雲幕），僅供參考。官方現況為民航局航空氣象服務網 METAR（台灣 18 機場，含嘉義、花蓮、金門、馬祖與離島）與 aviationweather.gov TAF（危險天氣依 ICAO 顯著天氣定義：雷暴、凍降水／凍霧、中大降水、低吹／吹塵沙雪、塵暴、沙暴、颮、漏斗雲、塵捲風、火山灰，出現即提醒並判不符合；一般霧與輕降水不在此列）（約每 20 分鐘更新，TAF 只有桃園、松山、高雄、清泉崗、台南、台東豐年、澎湖 7 個機場有資料；岡山參考台南、新竹參考桃園、屏東參考高雄、志航參考豐年，側風改用中央氣象署最近監測站即時風＋原機場跑道方向計算）。官方 METAR 每 20 分鐘存檔保留近三天，可回查危險天氣發布是否如同軟體宣告。雷達回波直接連結國家災害防救科技中心 NCDR 原網站即時圖原樣顯示（按按鍵開啟，時間以原網站為準，需網路）；衛星雲圖為中央氣象署 Himawari 色調強化、台灣地區圖，依查詢時段自動選圖播放（原圖每 10 分鐘一張，區間長時自動加大間隔，需網路）。離線時顯示最後一次查詢結果。</small>
-<div id="version">版本 v71</div>
+<div id="version">版本 v72</div>
 </section>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -168,8 +168,8 @@ let queryMode=localStorage.getItem('tw_queryMode')==='std'?'std':'custom'; // �
 function stdGroups(code){const saved=airportStd[code]&&Array.isArray(airportStd[code].groups)?airportStd[code].groups:[];
   const find=names=>saved.find(g=>g&&names.includes(g.name))||{};
   return [{...find(['起降（一般）','起降']),name:'起降（一般）'},
-    {...find(['起降（發動機/安控）']),name:'起降（發動機/安控）'},
-    {...find(['備降']),name:'備降'}]} // 舊版只建「起降」視為一般組；沒建發動機/安控組就是未建檔，不拿一般組代替
+    {...find(['起降（發動機/安控/出廠）','起降（發動機/安控）']),name:'起降（發動機/安控/出廠）'},
+    {...find(['備降']),name:'備降'}]} // 舊版只建「起降」視為一般組；沒建發動機/安控/出廠組就是未建檔，不拿一般組代替
 function stdRoleGroup(code,role){const g=stdGroups(code);return role==='alt'?g[2]:(takeoffStdType==='engine'?g[1]:g[0])}
 function stdHasValue(g){return g&&(g.ceil!=null||g.vis!=null||g.xwind!=null||g.wx!=null||(g.runway!=null&&g.runway!==''))}
 function stdLim(g){return{ceil:g.ceil==null?NaN:+g.ceil,vis:g.vis==null?NaN:+g.vis,xwind:g.xwind==null?NaN:+g.xwind,wx:g.wx==null?NaN:+g.wx,runway:g.runway||''}}
@@ -200,7 +200,7 @@ function saveSel(){localStorage.setItem('twSel',JSON.stringify([...selected]));l
   const names=allAirports().filter(a=>selected.has(a.code)).sort((a,b)=>(b.lat-a.lat)||(a.lng-b.lng)).map(a=>a.name); // 已選名單與查詢結果同序：由北到南、同緯度由西向東
   $('selText').textContent=names.length?'已選：'+names.join('、'):'尚未選機場';}
 function renderAirports(){
-  if(typeof L==='undefined'){$('map').textContent='地圖載入失敗（可能離線），天氣條件與查詢仍可使用；連網重新整理後可勾選機場';saveSel();return} // 地圖函式庫沒載到不可讓後面所有按鍵一起失效
+  if(typeof L==='undefined'){$('map').textContent='地圖載入失敗（可能離線），起飛條件與查詢仍可使用；連網重新整理後可勾選機場';saveSel();return} // 地圖函式庫沒載到不可讓後面所有按鍵一起失效
   if(!map){
     map=L.map('map').fitBounds([[21.8,119.9],[25.4,122.1]]); // 完整顯示台灣本島的最適大小
     const FitBtn=L.Control.extend({onAdd(){const b=L.DomUtil.create('button','fitBtn');b.type='button';b.textContent='↺';b.title='完整顯示台灣本島';L.DomEvent.disableClickPropagation(b);b.onclick=e=>{e.preventDefault();map.fitBounds([[21.8,119.9],[25.4,122.1]])};return b}});
@@ -296,8 +296,8 @@ function renderMode(){$('modeStd').className=queryMode==='std'?'on':'';$('modeCu
   $('stdTypeWrap').style.display=queryMode==='std'?'':'none';
   $('stdTypeGeneral').className=takeoffStdType==='general'?'on':'';
   $('stdTypeEngine').className=takeoffStdType==='engine'?'on':'';
-  $('modeMsg').textContent=queryMode==='std'?'先點起飛機場（只有一個，藍點），再點備降機場（可多個，綠點）':'查詢時用下方自訂天氣條件判斷';
-  $('modeDetail').textContent=queryMode==='std'?'再點已選的取消，取消起飛時第一個備降遞補。起飛機場用上方所選「一般」或「發動機/安控」條件判斷，備降場自動用備降標準判斷；未建檔標「未建檔」，不用自訂條件代替。建檔在「編輯及備份」面板。':'忽略各機場建檔的內建機場標準，點地圖機場勾選要查詢的機場。';
+  $('modeMsg').textContent=queryMode==='std'?'先點起飛機場（只有一個，藍點），再點備降機場（可多個，綠點）':'查詢時用下方自訂起飛條件判斷';
+  $('modeDetail').textContent=queryMode==='std'?'再點已選的取消，取消起飛時第一個備降遞補。起飛機場用上方所選「一般」或「發動機/安控/出廠」條件判斷，備降場自動用備降標準判斷；未建檔標「未建檔」，不用自訂條件代替。建檔在「編輯及備份」面板。':'忽略各機場建檔的內建機場標準，點地圖機場勾選要查詢的機場。';
   saveSel();}
 function setMode(m){if(queryMode===m){renderMode();return}queryMode=m;localStorage.setItem('tw_queryMode',m);renderMode();renderAirports();clearResults('判斷方式已變更，請重新查詢');}
 $('modeInfo').onclick=()=>{const d=$('modeDetail');d.style.display=d.style.display==='none'?'block':'none';};
@@ -351,12 +351,13 @@ $('stdClear').onclick=()=>{
 renderStdForm();
 ['limCeil','limVis','limXwind','limRunway','limWx'].forEach(id=>{
   $(id).value=localStorage.getItem('tw_'+id)||'';
-  $(id).addEventListener('change',()=>{localStorage.setItem('tw_'+id,$(id).value);if(!loadingPreset){setCondName('自訂');pendingOverwrite='';$('saveOverwrite').style.display='none'}clearResults('天氣條件已變更，請重新查詢')}); // 改了數值，舊的同名覆蓋確認失效，要重新提示
+  $(id).addEventListener('change',()=>{localStorage.setItem('tw_'+id,$(id).value);if(!loadingPreset){setCondName('自訂');pendingOverwrite='';$('saveOverwrite').style.display='none'}clearResults('起飛條件已變更，請重新查詢')}); // 改了數值，舊的同名覆蓋確認失效，要重新提示
 });
 let loadingPreset=false;
 function setCondName(n){localStorage.setItem('tw_condName',n);$('condName').textContent='（目前：'+n+'）';syncLoadSel()}
 function syncLoadSel(){const i=allPresets().findIndex(pr=>pr.name===localStorage.getItem('tw_condName'));const sel=$('loadSel');if(sel&&sel.options.length)sel.value=String(i<0?0:i);$('loadBox').style.display=i>=PRESETS.length?'block':'none';if(i<PRESETS.length)$('loadMsg').textContent=''} // 目前標示那項在原生選單預選打勾；只有目前是自訂存檔才顯示刪除鍵，內建不可刪；刪除訊息在刪除鍵外顯示，不被隱藏吞掉
-const PRESETS=[{name:'自訂'},{name:'一般',vis:1,ceil:300,xwind:25},{name:'發動機/安控/出廠',vis:3,ceil:1500,xwind:25}];
+const PRESETS=[{name:'自訂'}]; // 載入選單只留自訂與自訂存檔，不含一般、發動機/安控/出廠
+const RESERVED_NAMES=['自訂','一般','發動機/安控/出廠','發動機/安控']; // 保留名不可存檔，避免與起飛條件選擇混淆
 let myPresets=[];try{myPresets=JSON.parse(localStorage.getItem('twPresets')||'[]')}catch(e){}
 function allPresets(){return PRESETS.concat(myPresets)}
 function renderLoad(){
@@ -405,7 +406,7 @@ $('saveConfirm').onclick=()=>{
   if([ceil,vis,xwind].some(v=>!isNaN(v)&&!isFinite(v))){$('saveMsg').textContent='雲幕高、能見度、側風要填有效數字，改好再存入';return} // 無限大存進 JSON 會變 null，載入後該項悄悄消失
   if((!isNaN(ceil)&&ceil<0)||(!isNaN(vis)&&vis<0)||(!isNaN(xwind)&&xwind<0)){$('saveMsg').textContent='雲幕高、能見度、側風不可填負數，改好再存入';return} // 存進負數載入後查詢才被擋，存檔當下先提示
   if(isNaN(ceil)&&isNaN(vis)&&isNaN(xwind)&&runway===''&&$('limWx').value===''){$('saveMsg').textContent='至少填一項條件再存入';return}
-  if(PRESETS.some(pr=>pr.name===name)){$('saveMsg').textContent='「'+name+'」是內建條件名稱，請換一個名稱再存入';$('saveOverwrite').style.display='none';return}
+  if(RESERVED_NAMES.includes(name)){$('saveMsg').textContent='「'+name+'」是保留名稱，請換一個名稱再存入';$('saveOverwrite').style.display='none';return}
   if(myPresets.some(pr=>pr.name===name)&&pendingOverwrite!==name){
     pendingOverwrite=name;
     $('saveMsg').textContent='已有同名條件「'+name+'」，要覆蓋嗎？';
@@ -419,13 +420,10 @@ $('saveConfirm').onclick=()=>{
   renderLoad();setCondName(name);
   $('saveName').value='';$('saveMsg').textContent='已存檔「'+name+'」，可在載入選用';$('status').textContent='已存檔「'+name+'」，可在載入選用';
 };
-// 預設一般
+// 第一次開啟預設數值（標示自訂）
 if(localStorage.getItem('tw_limVis')===null&&localStorage.getItem('tw_limCeil')===null){$('limVis').value=1;$('limCeil').value=300;$('limXwind').value=25;localStorage.setItem('tw_limVis',1);localStorage.setItem('tw_limCeil',300);localStorage.setItem('tw_limXwind',25);}
 {const savedName=localStorage.getItem('tw_condName');
- // 標示名稱已被刪除（舊版刪條件沒同步標示）就改自訂；沒存過標示時五項全對才認內建條件，天氣／跑道有值不可只看三個數字就標一般
- setCondName(savedName&&allPresets().some(pr=>pr.name===savedName)?savedName
-  :($('limWx').value===''&&$('limRunway').value===''&&$('limXwind').value=='25'&&$('limVis').value=='1'&&$('limCeil').value=='300')?'一般'
-  :($('limWx').value===''&&$('limRunway').value===''&&$('limXwind').value=='25'&&$('limVis').value=='3'&&$('limCeil').value=='1500')?'發動機/安控/出廠':'自訂');}
+ setCondName(savedName&&allPresets().some(pr=>pr.name===savedName)?savedName:'自訂');} // 舊標示一般／發動機/安控/出廠已不在載入選項，改標自訂、數值保留不遺失
 function timeInput(d){const p=n=>String(n).padStart(2,'0');return `${p(d.getHours())}:${p(d.getMinutes())}`}
 const now=new Date();now.setMinutes(Math.round(now.getMinutes()/5)*5,0,0);
 if(now.getDate()!==new Date().getDate())now.setHours(23,55,0,0); // 23:58 後四捨五入會跳次日 00:00，查詢卻以今天 00:00 計
@@ -764,7 +762,7 @@ function airportBlock(a,off,fc,tafLine,nextDay,limRunway,group,role){
     :`<div><small>${esc(off.note||'此時段無資料')}</small></div>`;
   const fcBody=fc.records&&fc.records.length?timeTable(fc.records,limRunway,group)
     :`<div><small>${esc(fc.note||'時段內無資料')}</small></div>`;
-  const roleTxt=role==='takeoff'?'　起飛（'+(takeoffStdType==='engine'?'發動機/安控':'一般')+'）':role==='alt'?'　備降':'';
+  const roleTxt=role==='takeoff'?'　起飛（'+(takeoffStdType==='engine'?'發動機/安控/出廠':'一般')+'）':role==='alt'?'　備降':'';
   return `<div class="card"${noStd?' data-nostd="1"':''}><h2>${esc(a.name)}（${esc(a.code)}）${roleTxt}</h2>`
     +alerts
     +`<div class="srcTitle">官方資料${ref?'（參考'+ref.name+'）':''}</div>`+offBody+(off.notes||'')
@@ -937,12 +935,12 @@ $('exportBtn').onclick=async()=>{
   let rwyIn={},rwyArc=[];try{rwyIn=JSON.parse(localStorage.getItem('twRunwayInputs')||'{}')}catch(e){}try{rwyArc=JSON.parse(localStorage.getItem('twRunwayArchive')||'[]')}catch(e){}
   const data={presets:myPresets,airports:custom,selected:[...selected],stdSel,runwayInputs:rwyIn,runwayArchive:rwyArc,airportStd};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-  const file=new File([blob],'天氣條件機場資料庫.json',{type:'application/json'});
+  const file=new File([blob],'起飛條件機場資料庫.json',{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){
     try{await navigator.share({files:[file]});$('addMsg').textContent='已匯出資料庫';return}catch(e){if(e.name==='AbortError'){$('addMsg').textContent='已取消匯出';return}} // 取消分享就結束，不落到自動下載；面板內就近顯示結果，不留舊訊息誤導
   }
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download='天氣條件機場資料庫.json';a.click();URL.revokeObjectURL(a.href);$('addMsg').textContent='已匯出資料庫（下載檔案）';
+  a.download='起飛條件機場資料庫.json';a.click();URL.revokeObjectURL(a.href);$('addMsg').textContent='已匯出資料庫（下載檔案）';
 };
 $('importBtn').onclick=()=>$('importFile').click();
 $('importFile').addEventListener('cancel',()=>{$('addMsg').textContent='已取消匯入'}); // 取消選檔就近顯示，不留舊訊息；不支援此事件的瀏覽器維持原狀（選檔值本來就是空的，再選同一檔仍會觸發）
@@ -956,7 +954,7 @@ $('importFile').addEventListener('change',async e=>{
     if(Array.isArray(data.presets))data.presets.forEach(pr=>{
       // 匯入條件數值驗範圍，否則側風 -5／跑道 99 這類值載入後會整欄誤判；只填一部分存的條件（未填為 null）也要能匯回來，不可整筆略過
       const okNum=v=>v==null||(typeof v==='number'&&isFinite(v)&&v>=0);
-      if(pr&&typeof pr.name==='string'&&pr.name.trim()&&!PRESETS.some(x=>x.name===pr.name.trim())
+      if(pr&&typeof pr.name==='string'&&pr.name.trim()&&!RESERVED_NAMES.includes(pr.name.trim())
         &&okNum(pr.vis)&&okNum(pr.ceil)&&okNum(pr.xwind)
         &&(pr.runway==null||rwyValid(pr.runway))
         &&(pr.wx==null||(Number.isInteger(pr.wx)&&pr.wx>=0&&pr.wx<=11))
@@ -974,10 +972,10 @@ $('importFile').addEventListener('change',async e=>{
         const c=code.trim().toUpperCase();
         if(!allAirports().some(x=>x.code===c))continue; // 不在機場清單的建檔查不到也用不到，不可計入新增誤報匯入成功
         const seen=new Set();
-        const groups=ent.groups.filter(g=>g&&typeof g.name==='string'&&['起降','起降（一般）','起降（發動機/安控）','備降'].includes(g.name.trim())&&okNum(g.ceil)&&okNum(g.vis)&&okNum(g.xwind)
+        const groups=ent.groups.filter(g=>g&&typeof g.name==='string'&&['起降','起降（一般）','起降（發動機/安控/出廠）','起降（發動機/安控）','備降'].includes(g.name.trim())&&okNum(g.ceil)&&okNum(g.vis)&&okNum(g.xwind)
           &&(g.wx==null||(Number.isInteger(g.wx)&&g.wx>=0&&g.wx<=11))&&(g.runway==null||rwyValid(g.runway)))
           .map(g=>({name:g.name.trim(),ceil:g.ceil!=null?g.ceil:null,vis:g.vis!=null?g.vis:null,xwind:g.xwind!=null?g.xwind:null,wx:g.wx!=null?g.wx:null,runway:g.runway==null?null:rwyNorm(g.runway)}))
-          .filter(g=>{const k=g.name==='起降'?'起降（一般）':g.name;if(seen.has(k))return false;seen.add(k);return true}); // 組名不對的建檔判斷時找不到、等於未建檔，不可計入新增；同組重複只留第一組
+          .filter(g=>{const k=g.name==='起降'?'起降（一般）':g.name==='起降（發動機/安控）'?'起降（發動機/安控/出廠）':g.name;if(seen.has(k))return false;seen.add(k);return true}); // 組名不對的建檔判斷時找不到、等於未建檔，不可計入新增；同組重複只留第一組
         if(!groups.some(stdHasValue))continue;
         if(JSON.stringify(airportStd[c])!==JSON.stringify({groups})){airportStd[c]={groups};added++} // 同機場建檔以匯入為準覆蓋，相同不重複計
       }
