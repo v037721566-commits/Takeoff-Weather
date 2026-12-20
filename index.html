@@ -105,7 +105,7 @@ table.byTime .rowName{position:sticky;left:0;z-index:1;min-width:64px;width:64px
 <div><button type="button" class="sub" id="satBtn" style="margin:6px 0">衛星雲圖</button></div>
 </div>
 <div id="map"></div>
-<div id="radarBox" style="display:none"><div id="radarMsg"></div><div id="satPlayer" style="display:none"><div style="overflow:hidden;border-radius:12px;background:#000;aspect-ratio:260/440;max-height:75vh;margin:0 auto"><img id="satImg" alt="衛星雲圖（色調強化、台灣地區）" style="width:308%;max-width:none;height:auto;display:block;margin-left:-92%;margin-top:-77%"></div><div id="satTime" style="text-align:center;font-size:20px;margin:4px 0"></div><button type="button" class="sub" id="satPlayBtn" style="margin:6px 0">暫停</button></div><iframe id="siteFrame" title="原網站" style="display:none;width:100%;height:70vh;border:0;border-radius:12px;background:#fff"></iframe><a id="siteLink" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;font-size:22px;font-weight:700;padding:16px;margin:8px 0;border-radius:12px;background:#2e7d32;color:#fff;text-decoration:none">開啟原網站</a></div>
+<div id="radarBox" style="display:none"><div id="radarMsg"></div><div id="satPlayer" style="display:none"><div style="overflow:hidden;border-radius:12px;background:#000;aspect-ratio:260/440;max-height:75vh;margin:0 auto"><img id="satImg" alt="衛星雲圖（彩色、台灣地區）" style="width:308%;max-width:none;height:auto;display:block;margin-left:-92%;margin-top:-77%"></div><div id="satTime" style="text-align:center;font-size:20px;margin:4px 0"></div><button type="button" class="sub" id="satPlayBtn" style="margin:6px 0">暫停</button></div><iframe id="siteFrame" title="原網站" style="display:none;width:100%;height:70vh;border:0;border-radius:12px;background:#fff"></iframe><a id="siteLink" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;font-size:22px;font-weight:700;padding:16px;margin:8px 0;border-radius:12px;background:#2e7d32;color:#fff;text-decoration:none">開啟原網站</a></div>
 <div id="selText"></div>
 <div class="row">
 <div><button type="button" class="sub" id="clearSel" style="margin:6px 0;white-space:nowrap">清除勾選</button></div>
@@ -140,8 +140,8 @@ table.byTime .rowName{position:sticky;left:0;z-index:1;min-width:64px;width:64px
 <button type="button" class="sub" id="rwyArchiveBtn">跑道狀況存檔</button>
 <div id="rwyArchive" style="display:none"></div>
 <button type="button" class="sub" id="noteToggle">說明</button>
-<small id="note" style="display:none">預測資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕；低雲量達 80% 或能見度低於 3 哩的低雲／霧天氣，再以濕度剖面推估取較低者，較保守，霧天不因低雲量低就當無雲幕），僅供參考。官方現況為民航局航空氣象服務網 METAR（台灣 18 機場，含嘉義、花蓮、金門、馬祖與離島）與 aviationweather.gov TAF（危險天氣依 ICAO 顯著天氣定義：雷暴、凍降水／凍霧、中大降水、低吹／吹塵沙雪、塵暴、沙暴、颮、漏斗雲、塵捲風、火山灰，出現即提醒並判不符合；一般霧與輕降水不在此列）（約每 20 分鐘更新，TAF 只有桃園、松山、高雄、清泉崗、台南、台東豐年、澎湖 7 個機場有資料；岡山參考台南、新竹參考桃園、屏東參考高雄、志航參考豐年，側風改用中央氣象署最近監測站即時風＋原機場跑道方向計算）。官方 METAR 每 20 分鐘存檔保留近三天，可回查危險天氣發布是否如同軟體宣告。雷達回波直接連結國家災害防救科技中心 NCDR 原網站即時圖原樣顯示（按按鍵開啟，時間以原網站為準，需網路）；衛星雲圖為中央氣象署 Himawari 色調強化、台灣地區圖，依查詢時段自動選圖播放（原圖每 10 分鐘一張，區間長時自動加大間隔，需網路）。離線時顯示最後一次查詢結果。</small>
-<div id="version">版本 v84</div>
+<small id="note" style="display:none">預測資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕；低雲量達 80% 或能見度低於 3 哩的低雲／霧天氣，再以濕度剖面推估取較低者，較保守，霧天不因低雲量低就當無雲幕），僅供參考。官方現況為民航局航空氣象服務網 METAR（台灣 18 機場，含嘉義、花蓮、金門、馬祖與離島）與 aviationweather.gov TAF（危險天氣依 ICAO 顯著天氣定義：雷暴、凍降水／凍霧、中大降水、低吹／吹塵沙雪、塵暴、沙暴、颮、漏斗雲、塵捲風、火山灰，出現即提醒並判不符合；一般霧與輕降水不在此列）（約每 20 分鐘更新，TAF 只有桃園、松山、高雄、清泉崗、台南、台東豐年、澎湖 7 個機場有資料；岡山參考台南、新竹參考桃園、屏東參考高雄、志航參考豐年，側風改用中央氣象署最近監測站即時風＋原機場跑道方向計算）。官方 METAR 每 20 分鐘存檔保留近三天，可回查危險天氣發布是否如同軟體宣告。雷達回波直接連結國家災害防救科技中心 NCDR 原網站即時圖原樣顯示（按按鍵開啟，時間以原網站為準，需網路）；衛星雲圖為中央氣象署 Himawari 彩色、台灣地區圖，依查詢時段自動選圖播放（原圖每 10 分鐘一張，區間長時自動加大間隔，需網路）。離線時顯示最後一次查詢結果。</small>
+<div id="version">版本 v86</div>
 </section>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -244,16 +244,16 @@ function showMapMode(mode){
     $('radarMsg').textContent='直接連結國家災害防救科技中心 NCDR 原網站即時圖原樣顯示（按下方按鍵開啟），時間以原網站標示為準。切回「機場」可勾選機場。';
     return;
   }
-  // 衛星雲圖：氣象署色調強化／台灣圖檔序列，依查詢時段區間自動選圖循環播放，另附開啟原網站
+  // 衛星雲圖：氣象署彩色／台灣圖檔序列，依查詢時段區間自動選圖循環播放，另附開啟原網站
   frame.style.display='none';frame.removeAttribute('src');
   link.href='https://www.cwa.gov.tw/V8/C/W/OBS_Sat.html';
   link.textContent='開啟氣象署衛星雲圖原網站';
   startSat();
 }
 
-// 衛星雲圖播放器：中央氣象署 Himawari 色調強化（IR1_MB）、台灣地區（TWI，裁切只顯示台灣本島與澎湖一帶），每 10 分鐘一張
+// 衛星雲圖播放器：中央氣象署 Himawari 彩色（IR1_CR，紅外線彩色、綠地藍海）、台灣地區（TWI，裁切只顯示台灣本島與澎湖一帶），每 10 分鐘一張
 let satTimer=null,satFrames=[],satIdx=0,satPlaying=false,satGen=0;
-function satUrl(d){const p=n=>String(n).padStart(2,'0');const t=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}-${p(d.getMinutes())}`;return `https://www.cwa.gov.tw/Data/satellite/TWI_IR1_MB_800/TWI_IR1_MB_800-${t}.jpg`;}
+function satUrl(d){const p=n=>String(n).padStart(2,'0');const t=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}-${p(d.getMinutes())}`;return `https://www.cwa.gov.tw/Data/satellite/TWI_IR1_CR_800/TWI_IR1_CR_800-${t}.jpg`;}
 function stopSat(){satGen++;if(satTimer){clearInterval(satTimer);satTimer=null;}satPlaying=false;}
 function satShow(){if(!satFrames.length)return;const f=satFrames[satIdx%satFrames.length];$('satImg').src=f.url;const p=n=>String(n).padStart(2,'0');$('satTime').textContent=`${p(f.d.getMonth()+1)}/${p(f.d.getDate())} ${p(f.d.getHours())}:${p(f.d.getMinutes())}（第 ${satIdx%satFrames.length+1}／${satFrames.length} 張，循環播放）`;}
 function satPlay(){if(satTimer)clearInterval(satTimer);satPlaying=true;$('satPlayBtn').textContent='暫停';satTimer=setInterval(()=>{satIdx++;satShow();},900);}
@@ -267,7 +267,7 @@ async function startSat(){
   const p=n=>String(n).padStart(2,'0');const hm=d=>`${p(d.getHours())}:${p(d.getMinutes())}`;
   // 區間內每 10 分鐘一張；區間長時加大間隔，最多約 25 張（載入中標示的間隔要與實際選圖一致）
   let stepMin=10;while((hrs*60)/stepMin>24)stepMin+=10;
-  $('radarMsg').textContent=`查詢中央氣象署 Himawari 時段 ${hm(start)} 起 ${hrs} 小時自動選圖（每 ${stepMin} 分鐘一張）載入中…`;
+  $('radarMsg').textContent=`查詢中央氣象署 Himawari 彩色衛星雲圖時段 ${hm(start)} 起 ${hrs} 小時自動選圖（每 ${stepMin} 分鐘一張）載入中…`;
   let cands=[];const first=new Date(start);first.setMinutes(Math.floor(first.getMinutes()/10)*10,0,0); // 取查詢開始時間當下或之前最接近的一張，不漏掉起始那張
   for(let t=first.getTime();t<=end.getTime();t+=stepMin*60e3)cands.push(new Date(t));
   if(!cands.length)cands=[new Date(start)];
@@ -290,7 +290,7 @@ async function startSat(){
   }
   if(!frames.length){stopSat();$('radarMsg').textContent='衛星雲圖載入失敗（可能離線，或圖尚未產出），可按下方按鍵開氣象署原網站。切回「機場」可勾選機場。';$('satPlayer').style.display='none';return;}
   satFrames=frames;satIdx=0;$('satPlayer').style.display='block';satShow();satPlay();
-  $('radarMsg').textContent=(note||'')+`查詢中央氣象署 Himawari 時段 ${hm(start)} 起 ${hrs} 小時自動選圖（每 ${displayStep} 分鐘一張）播放。時間見圖下方。切回「機場」可勾選機場。`;
+  $('radarMsg').textContent=(note||'')+`查詢中央氣象署 Himawari 彩色衛星雲圖時段 ${hm(start)} 起 ${hrs} 小時自動選圖（每 ${displayStep} 分鐘一張）播放。時間見圖下方。切回「機場」可勾選機場。`;
 }
 $('mapBtn').onclick=()=>showMapMode('map');
 $('radarBtn').onclick=()=>showMapMode('radar');
@@ -447,16 +447,19 @@ function nowTimeStr(){const now=new Date();now.setMinutes(Math.round(now.getMinu
  return timeInput(now)}
 $('from').value=nowTimeStr();
 // iOS 原生時間選單按「重置」選單內時間不即時變、按確定才變，改自製選單：點時段開時/分上下滑動選單，重置立刻回到此時此刻並看得見
+let commitTimePick=()=>{};
 {const pad=n=>String(n).padStart(2,'0');
  $('pickH').innerHTML=Array.from({length:24},(_,i)=>`<option value="${pad(i)}">${pad(i)}</option>`).join('');
  $('pickM').innerHTML=Array.from({length:12},(_,i)=>`<option value="${pad(i*5)}">${pad(i*5)}</option>`).join('');
  let pickOpenVal='';
  const syncPick=()=>{const[h,m]=($('from').value||nowTimeStr()).split(':');$('pickH').value=h;$('pickM').value=pad(Math.round(+m/5)*5%60)};
  const applyPick=()=>{$('from').value=$('pickH').value+':'+$('pickM').value};
- $('from').addEventListener('click',()=>{const o=$('timePick').style.display==='none';if(o){pickOpenVal=$('from').value;syncPick()}$('timePick').style.display=o?'block':'none'});
+ // 收起選單的每一條路（確定、再點時段、直接按查詢）都要把改過的時間送出一次：不然舊結果還掛著對不上新時間，或查詢完再按確定把剛查好的結果清掉
+ commitTimePick=()=>{if($('timePick').style.display==='none')return;$('timePick').style.display='none';if($('from').value!==pickOpenVal){pickOpenVal=$('from').value;$('from').dispatchEvent(new Event('change'))}};
+ $('from').addEventListener('click',()=>{if($('timePick').style.display==='none'){pickOpenVal=$('from').value;syncPick();$('timePick').style.display='block'}else commitTimePick()});
  $('pickH').addEventListener('change',applyPick);$('pickM').addEventListener('change',applyPick);
  $('pickReset').onclick=()=>{$('from').value=nowTimeStr();syncPick()}; // 立刻變現在，時/分選單與時段顯示同步
- $('pickOk').onclick=()=>{$('timePick').style.display='none';if($('from').value!==pickOpenVal)$('from').dispatchEvent(new Event('change'))};}
+ $('pickOk').onclick=()=>commitTimePick();}
 $('hours').value=localStorage.getItem('tw_hours')||2;
 $('hours').addEventListener('change',()=>{localStorage.setItem('tw_hours',$('hours').value);clearResults('預計起飛時間已變更，請重新查詢');if(mapMode==='sat')startSat();});
 $('from').addEventListener('change',()=>{clearResults('預計起飛時間已變更，請重新查詢');if(mapMode==='sat')startSat();});
@@ -823,7 +826,7 @@ $('rwyArchiveBtn').onclick=()=>{
   box.style.display=show?'':'none';
 };
 $('noteToggle').onclick=()=>{const n=$('note');const show=n.style.display==='none';n.style.display=show?'':'none';$('noteToggle').textContent=show?'收起說明':'說明';};
-$('query').onclick=async()=>{
+$('query').onclick=async()=>{commitTimePick(); // 選單還開著就直接查詢：先收起並送出改過的時間，清舊結果要在這次查詢開始前，不可查詢完才被確定清掉
   const limC=parseFloat($('limCeil').value),limV=parseFloat($('limVis').value),limX=parseFloat($('limXwind').value),limWx=$('limWx').value===''?NaN:+$('limWx').value;let limRunway=$('limRunway').value.trim();if(/^[0-6]$/.test(limRunway)){limRunway=limRunway.repeat(3);$('limRunway').value=limRunway;localStorage.setItem('tw_limRunway',limRunway)} // 舊單碼跑道條件展開三段相同，不可載入後查詢被擋
   const selCodes=[curSel().takeoff,...curSel().alternates].filter(Boolean);
   const checked=allAirports().filter(a=>selCodes.includes(a.code)).sort((a,b)=>((b.code===curSel().takeoff)-(a.code===curSel().takeoff))||(b.lat-a.lat)||(a.lng-b.lng)); // 結果先起飛機場，再備降機場（備降之間由北到南、同緯度由西向東）
