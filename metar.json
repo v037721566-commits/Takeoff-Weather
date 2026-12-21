@@ -1,18 +1,23 @@
 {
- "updated": "2026-12-21T19:59:35.223760+00:00",
+ "updated": "2026-12-21T20:43:27.404778+00:00",
  "stations": {
   "RCKH": {
-   "reportTime": "2026-12-21T19:00:00Z",
-   "wdir": 10,
-   "wspd": 5,
+   "reportTime": "2026-12-21T20:00:00Z",
+   "wdir": 999,
+   "wspd": 2,
    "wgst": null,
    "visib": "6+",
-   "clouds": [],
+   "clouds": [
+    {
+     "cover": "SCT",
+     "base": 11000
+    }
+   ],
    "wxString": "",
-   "rawOb": "METAR RCKH 211900Z 01005KT CAVOK 17/12 Q1020 NOSIG RMK A3014(U)="
+   "rawOb": "METAR RCKH 212000Z VRB02KT 9999 SCT110 17/12 Q1020 NOSIG RMK A3014(V)="
   },
   "RCMQ": {
-   "reportTime": "2026-12-21T19:00:00Z",
+   "reportTime": "2026-12-21T20:30:00Z",
    "wdir": 0,
    "wspd": 0,
    "wgst": null,
@@ -24,12 +29,12 @@
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCMQ 211900Z 00000KT 9999 FEW012 12/11 Q1022 RMK A3018="
+   "rawOb": "METAR RCMQ 212030Z 00000KT 9999 FEW012 12/11 Q1021 RMK A3016="
   },
   "RCNN": {
-   "reportTime": "2026-12-21T19:00:00Z",
-   "wdir": 10,
-   "wspd": 5,
+   "reportTime": "2026-12-21T20:30:00Z",
+   "wdir": 0,
+   "wspd": 0,
    "wgst": null,
    "visib": "6+",
    "clouds": [
@@ -43,11 +48,11 @@
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCNN 211900Z 01005KT 9999 FEW012 SCT100 14/10 Q1021 RMK A3016="
+   "rawOb": "METAR RCNN 212030Z 00000KT 9999 FEW012 SCT100 13/09 Q1021 RMK A3015="
   },
   "RCQC": {
-   "reportTime": "2026-12-21T19:00:00Z",
-   "wdir": 30,
+   "reportTime": "2026-12-21T20:30:00Z",
+   "wdir": 20,
    "wspd": 17,
    "wgst": 27,
    "visib": "6+",
@@ -66,35 +71,27 @@
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCQC 211900Z 03017G27KT 9999 FEW010 SCT020 BKN040 19/16 Q1022 RMK A3017="
+   "rawOb": "METAR RCQC 212030Z 02017G27KT 9999 FEW010 SCT020 BKN040 19/16 Q1020 RMK A3015="
   },
   "RCSS": {
-   "reportTime": "2026-12-21T19:00:00Z",
+   "reportTime": "2026-12-21T20:00:00Z",
    "wdir": 100,
-   "wspd": 11,
+   "wspd": 13,
    "wgst": null,
    "visib": "6+",
    "clouds": [
     {
      "cover": "FEW",
-     "base": 2500
-    },
-    {
-     "cover": "SCT",
-     "base": 5500
-    },
-    {
-     "cover": "BKN",
-     "base": 7500
+     "base": 1600
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCSS 211900Z 10011KT 9999 FEW025 SCT055 BKN075 15/12 Q1023 NOSIG RMK A3022(N)="
+   "rawOb": "METAR RCSS 212000Z 10013KT 9999 FEW016 15/12 Q1022 NOSIG RMK A3020(O)="
   },
   "RCTP": {
-   "reportTime": "2026-12-21T19:30:00Z",
+   "reportTime": "2026-12-21T20:30:00Z",
    "wdir": 60,
-   "wspd": 14,
+   "wspd": 15,
    "wgst": null,
    "visib": "6+",
    "clouds": [
@@ -104,7 +101,7 @@
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCTP 211930Z 06014KT 9999 FEW015 16/13 Q1022 NOSIG RMK A3019(G)="
+   "rawOb": "METAR RCTP 212030Z 06015KT 9999 FEW015 16/13 Q1021 NOSIG RMK A3017(I)="
   },
   "RCFN": {
    "reportTime": "2026-12-21T12:00:00Z",
@@ -183,8 +180,8 @@
    "rawOb": "METAR RCLM 211000Z 03021G31KT 9999 VCSH FEW012 BKN025 BKN050 21/17 Q1020 RMK A3014 VCSH NE="
   },
   "RCYU": {
-   "reportTime": "2026-12-21T19:00:00Z",
-   "wdir": 310,
+   "reportTime": "2026-12-21T20:30:00Z",
+   "wdir": 170,
    "wspd": 2,
    "wgst": null,
    "visib": "6+",
@@ -199,7 +196,7 @@
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCYU 211900Z 31002KT 9999 FEW012 BKN050 18/13 Q1024 RMK A3024="
+   "rawOb": "METAR RCYU 212030Z 17002KT 9999 FEW012 BKN050 17/14 Q1023 RMK A3023="
   },
   "RCBS": {
    "reportTime": "2026-12-21T14:00:00Z",
@@ -278,9 +275,9 @@
    "rawOb": "METAR RCWA 211000Z 02020KT 9999 SCT010 BKN018 18/15 Q1021="
   },
   "RCKU": {
-   "reportTime": "2026-12-21T19:00:00Z",
-   "wdir": 360,
-   "wspd": 4,
+   "reportTime": "2026-12-21T20:30:00Z",
+   "wdir": 0,
+   "wspd": 0,
    "wgst": null,
    "visib": "6+",
    "clouds": [
@@ -294,7 +291,7 @@
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCKU 211900Z 36004KT 9999 FEW012 SCT080 14/13 Q1020 RMK A3014="
+   "rawOb": "METAR RCKU 212030Z 00000KT 9999 FEW012 SCT080 14/13 Q1020 RMK A3012="
   },
   "RCGI": {
    "reportTime": "2026-12-21T10:00:00Z",
