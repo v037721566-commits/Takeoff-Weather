@@ -145,7 +145,7 @@ table.byTime .rowName{position:sticky;left:0;z-index:1;min-width:64px;width:64px
 <div id="rwyArchive" style="display:none"></div>
 <button type="button" class="sub" id="noteToggle">說明</button>
 <small id="note" style="display:none">預測資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕；低雲量達 80% 或能見度低於 3 哩的低雲／霧天氣，再以濕度剖面推估取較低者，較保守，霧天不因低雲量低就當無雲幕），僅供參考。官方現況為民航局航空氣象服務網 METAR（台灣 18 機場，含嘉義、花蓮、金門、馬祖與離島）與 aviationweather.gov TAF（危險天氣依 ICAO 顯著天氣定義：雷暴、凍降水／凍霧、中大降水、低吹／吹塵沙雪、塵暴、沙暴、颮、漏斗雲、塵捲風、火山灰，出現即提醒並判不符合；一般霧與輕降水不在此列）（約每 20 分鐘更新，TAF 只有桃園、松山、高雄、清泉崗、台南、豐年、馬公 7 個機場有資料；岡山參考台南、新竹參考桃園、屏南、屏北參考高雄、志航參考豐年、佳山參考花蓮，側風改用中央氣象署最近監測站即時風（佳山用花蓮風）＋原機場跑道方向計算）。官方 METAR 每 20 分鐘存檔保留近三天，可回查危險天氣發布是否如同軟體宣告。雷達回波直接連結國家災害防救科技中心 NCDR 原網站即時圖原樣顯示（按按鍵開啟，時間以原網站為準，需網路）；衛星雲圖為中央氣象署 Himawari 彩色、台灣地區圖，依查詢窗（輸入時間起半小時）自動選圖播放（原圖每 10 分鐘一張，需網路），可雙指放大縮小、拖曳移動，點兩下回到預設顯示。離線時顯示最後一次查詢結果。</small>
-<div id="version">版本 v117</div>
+<div id="version">版本 v118</div>
 </section>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -236,10 +236,10 @@ function stdPickGroup(a,role,tMs,wdir){ // 依該列時間日夜＋風向選逆�
   const strictPick=()=>built.length===2?stdStricter(built[0],built[1]):(built[0]||pair[0]);
   const forbOther=pair.find(g=>isForbiddenGroup(a.code,g));
   const strictNote=reason=>built.length===2?'（'+reason+'取嚴）':built.length===1?'（'+reason+'・'+(forbOther?rwyLabel(forbOther.heading)+'不允許':'僅建一端')+'）':''; // 志航夜間另一端是不允許起降，不是沒建檔，不可標僅建一端
-  let pick,note='';
+  let pick,note='',both=null;
   if(typeof wdir==='number'&&wdir>=0){ // 風向接近哪個跑道方向（逆風）用哪端
     const head=g=>Math.cos((wdir-g.heading)*Math.PI/180);
-    if(Math.abs(head(pair[0]))<1e-6){pick=strictPick();note=strictNote('正側風')} // 風向正好垂直跑道，兩端都無逆風分量，不可默默選一端（可能選到較鬆那端）
+    if(Math.abs(head(pair[0]))<1e-6){pick=strictPick();both=pair;note='正側風'} // 正側風兩端都無逆風：兩個跑道方向標準與判斷都顯示（他 2026-12-21 指定），不再只取較嚴一端
     else pick=head(pair[0])>head(pair[1])?pair[0]:pair[1];
   }else{ // 靜風/VRB/無風向資料：已建檔者取較嚴格，只建一端用那端，原因註明在標準列（無風向資料不可寫成靜風/VRB）
     pick=strictPick();
@@ -247,7 +247,7 @@ function stdPickGroup(a,role,tMs,wdir){ // 依該列時間日夜＋風向選逆�
   }
   const forbidden=nightRwyForbidden(a,tMs,wdir);
   if(forbidden)note='不允許起降';
-  return{group:pick,dn,note,forbidden}}
+  return{group:pick,dn,note,forbidden,both}}
 function stdHasValue(g){return g&&(g.ceil!=null||g.vis!=null||g.xwind!=null||g.wx!=null||(g.runway!=null&&g.runway!==''))}
 function stdLim(g){return{ceil:g.ceil==null?NaN:+g.ceil,vis:g.vis==null?NaN:+g.vis,xwind:g.xwind==null?NaN:+g.xwind,wx:g.wx==null?NaN:+g.wx,runway:g.runway||''}}
 function judgeMetrics(m,lim){ // m:{ceil,ceilUnknown,vis,xMax,wxSev,danger,tafBad,sideUnjudged}
@@ -846,8 +846,9 @@ function updateVerdictCells(key,value,base,lim){
   refreshBadDots(); // 跑道改值讓判斷翻轉時，地圖紅點跟著變
 }
 function refreshBadDots(){ // 官方或預報任一列不符合（或有危險天氣警示）的機場變紅點
-  const bad=new Set();
-  document.querySelectorAll('#results [data-vk]').forEach(cell=>{if(cell.textContent==='不符合'&&cell.dataset.code)bad.add(cell.dataset.code)}); // 代碼含特殊字元不可用 key 切分猜
+  const bad=new Set();const byKey={};
+  document.querySelectorAll('#results [data-vk]').forEach(cell=>{if(cell.dataset.code)(byKey[cell.dataset.vk]=byKey[cell.dataset.vk]||[]).push(cell)}); // 正側風同一格兩方向各一判斷：任一方向符合即可選該方向，不變紅點；兩方向都不符合才變紅
+  Object.values(byKey).forEach(cells=>{if(cells.every(c=>c.textContent==='不符合'))bad.add(cells[0].dataset.code)});
   document.querySelectorAll('#results .card').forEach(card=>{if(card.dataset&&card.dataset.nostd)return;if(card.querySelector('.dangerAlert')&&card.dataset.code)bad.add(card.dataset.code)}); // 未建檔未判斷，危險警示仍顯示但地圖不變紅點，免得與「未建檔」判斷矛盾
   badAirports=bad;if(map)renderAirports();
 }
@@ -999,15 +1000,18 @@ function timeTable(records,limRunway,stdCtx,code){ // stdCtx 只在內建機場�
   const apt=stdCtx?stdCtx.a:allAirports().find(x=>x.code===code);
   const forbids=records.map((r,ri)=>stdCtx?!!picks[ri].forbidden:nightRwyForbidden(apt,r.t||Date.now(),r.metrics.wdir)); // 志航夜間22禁止起降，內建/自訂、起飛/備降都適用，未建檔也判不符合
   const judged=stdCtx?records.map((r,ri)=>forbids[ri]?{base:'fail',bad:{}}:stdHasValue(picks[ri].group)?judgeMetrics(r.metrics,stdLim(picks[ri].group)):null):null;
-  if(stdCtx)body+=`<tr><td class="rowName">標準</td>`+records.map((r,ri)=>`<td class="${forbids[ri]?'bad':''}">${picks[ri].dn==='day'?'日':'夜'}・${rwyLabel(picks[ri].group.heading)}${picks[ri].note||''}</td>`).join('')+'</tr>';
+  const judgedBoth=stdCtx?records.map((r,ri)=>picks[ri].both?picks[ri].both.map(g=>isForbiddenGroup(code,g)?{base:'fail',bad:{}}:stdHasValue(g)?judgeMetrics(r.metrics,stdLim(g)):null):null):null; // 正側風兩方向各自判斷
+  if(stdCtx)body+=`<tr><td class="rowName">標準</td>`+records.map((r,ri)=>picks[ri].both?`<td>正側風<br>${picks[ri].both.map(g=>`${picks[ri].dn==='day'?'日':'夜'}・${rwyLabel(g.heading)}${isForbiddenGroup(code,g)?'不允許起降':stdHasValue(g)?'':'（未建檔）'}`).join('<br>')}</td>`:`<td class="${forbids[ri]?'bad':''}">${picks[ri].dn==='day'?'日':'夜'}・${rwyLabel(picks[ri].group.heading)}${picks[ri].note||''}</td>`).join('')+'</tr>';
   else if(forbids.some(Boolean))body+=`<tr><td class="rowName">標準</td>`+records.map((r,ri)=>`<td class="${forbids[ri]?'bad':''}">${forbids[ri]?'夜・跑道'+NO_NIGHT_RWY[code]+'不允許起降':''}</td>`).join('')+'</tr>';
   for(const [label,field] of [['雲幕','ceil'],['能見','vis'],['側風','xw'],['天氣','wx']])
     body+=`<tr><td class="rowName">${label}</td>`+records.map((r,ri)=>{
-      const bad=stdCtx?!!(judged[ri]&&judged[ri].bad[field]):r[field].bad;
+      const bad=stdCtx?(judgedBoth[ri]?judgedBoth[ri].filter(Boolean).length>0&&judgedBoth[ri].filter(Boolean).every(j=>j.bad[field]):!!(judged[ri]&&judged[ri].bad[field])):r[field].bad; // 正側風兩方向都因該項不過才變紅，任一方向可過不標紅
       return `<td class="${bad?'bad':''}">${r[field].txt}</td>`}).join('')+'</tr>';
-  body+=`<tr><td class="rowName">跑道</td>`+records.map((r,ri)=>{const rl=stdCtx?(picks[ri].group.runway||''):limRunway;
-    return `<td>${rwyInput(r.key,rl,stdCtx?(judged[ri]?judged[ri].base:'nostd'):(forbids[ri]?'fail':r.base))}</td>`}).join('')+'</tr>'; // 跑道欄 data-base/lim 用該列日夜方向組，不用隱藏的自訂條件
+  body+=`<tr><td class="rowName">跑道</td>`+records.map((r,ri)=>{const rl=stdCtx?(picks[ri].both?picks[ri].both.map(g=>g.runway||'').filter(Boolean).join(','):(picks[ri].group.runway||'')):limRunway;
+    return `<td>${rwyInput(r.key,rl,stdCtx?(judged[ri]?judged[ri].base:'nostd'):(forbids[ri]?'fail':r.base))}</td>`}).join('')+'</tr>'; // 跑道欄 data-base/lim 用該列日夜方向組，不用隱藏的自訂條件；正側風兩方向跑道條件都比對
   body+=`<tr><td class="rowName">判斷</td>`+records.map((r,ri)=>{
+    if(stdCtx&&picks[ri].both)return '<td>'+picks[ri].both.map((g,gi)=>{const base=judgedBoth[ri][gi]?judgedBoth[ri][gi].base:'nostd';const rl=g.runway||'';const verdict=verdictOf(r.key,base,rl);
+      return `${rwyLabel(g.heading)} <span data-vk="${esc(r.key)}" data-code="${esc(code||'')}" data-base="${base}" data-lim="${rl}" class="${verdict==='符合'?'ok':verdict==='不符合'?'bad':''}">${verdict}</span>`}).join('<br>')+'</td>'; // 正側風兩方向判斷都顯示，任一符合可選該方向
     const base=stdCtx?(judged[ri]?judged[ri].base:'nostd'):(forbids[ri]?'fail':r.base);
     const rl=stdCtx?(picks[ri].group.runway||''):limRunway;
     const verdict=verdictOf(r.key,base,rl);
