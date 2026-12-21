@@ -144,7 +144,7 @@ table.byTime .rowName{position:sticky;left:0;z-index:1;min-width:64px;width:64px
 <div id="rwyArchive" style="display:none"></div>
 <button type="button" class="sub" id="noteToggle">說明</button>
 <small id="note" style="display:none">預測資料來源 Open-Meteo 逐小時預報：能見度、風向風速為預報值；雲幕高以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕；低雲量達 80% 或能見度低於 3 哩的低雲／霧天氣，再以濕度剖面推估取較低者，較保守，霧天不因低雲量低就當無雲幕），僅供參考。官方現況為民航局航空氣象服務網 METAR（台灣 18 機場，含嘉義、花蓮、金門、馬祖與離島）與 aviationweather.gov TAF（危險天氣依 ICAO 顯著天氣定義：雷暴、凍降水／凍霧、中大降水、低吹／吹塵沙雪、塵暴、沙暴、颮、漏斗雲、塵捲風、火山灰，出現即提醒並判不符合；一般霧與輕降水不在此列）（約每 20 分鐘更新，TAF 只有桃園、松山、高雄、清泉崗、台南、台東豐年、馬公（澎湖） 7 個機場有資料；岡山參考台南、新竹參考桃園、屏南、屏北參考高雄、志航參考豐年、佳山參考花蓮，側風改用中央氣象署最近監測站即時風（佳山用花蓮風）＋原機場跑道方向計算）。官方 METAR 每 20 分鐘存檔保留近三天，可回查危險天氣發布是否如同軟體宣告。雷達回波直接連結國家災害防救科技中心 NCDR 原網站即時圖原樣顯示（按按鍵開啟，時間以原網站為準，需網路）；衛星雲圖為中央氣象署 Himawari 彩色、台灣地區圖，依查詢時段自動選圖播放（原圖每 10 分鐘一張，區間長時自動加大間隔，需網路），可雙指放大縮小、拖曳移動，點兩下回到預設顯示。離線時顯示最後一次查詢結果。</small>
-<div id="version">版本 v110</div>
+<div id="version">版本 v111</div>
 </section>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -600,15 +600,17 @@ $('from').addEventListener('change',()=>{clearResults('預計起飛時間已變�
 $('newAirportToggle').onclick=()=>{const o=$('newAirportBox').style.display==='none';if(o){$('stdEditBox').style.display='none'}$('newAirportBox').style.display=o?'block':'none';$('newAirportToggle').textContent=o?'關閉':'新增機場';if(o)$('newAirportToggle').scrollIntoView({block:'nearest'})};
 function refreshStdList(){if($('stdListBox').style.display!=='none')renderStdList()} // 清單開著時存入／清除／匯入／新增機場，清單要跟著更新，不可還顯示舊標準
 function renderStdList(){const wxName=v=>{const o=WX_OPTS.find(x=>x[0]===String(v));return o?o[1]:'—'};const cell=v=>v==null||v===''?'—':esc(v);
-  // 清單機場由北到南、同緯度先西再東
-  const rows=allAirports().slice().sort((a,b)=>(b.lat-a.lat)||(a.lng-b.lng)).map(a=>{const vis=stdVisibleIdx(a.code);return vis.map((gi,k)=>{const g=stdGroups(a.code)[gi];return '<tr>'+(k===0?`<td rowspan="${vis.length}" style="font-weight:700;white-space:nowrap;position:sticky;left:0;background:#fff;z-index:1">${esc(a.name)}<br>${esc(a.code)}</td>`:'')
-    +`<td style="white-space:nowrap">${esc(g.label)}</td>`
-    +(stdHasValue(g)?`<td>${cell(g.ceil)}</td><td>${cell(g.vis)}</td><td>${cell(g.xwind)}</td><td style="white-space:nowrap">${g.wx==null?'—':esc(wxName(g.wx))}</td><td>${cell(g.runway)}</td>`
+  const shortLabel=g=>g.label.replace('起降（一般）','起降一般').replace('起降（發動機/安控/出廠）','發動機').replace('・跑道','・');
+  // 清單機場由北到南、同緯度先西再東；機場名只留中文直排窄欄，行距縮小，390px 寬完整顯示不截斷
+  const rows=allAirports().slice().sort((a,b)=>(b.lat-a.lat)||(a.lng-b.lng)).map(a=>{const vis=stdVisibleIdx(a.code);const zhName=a.name.replace(/[（(].*$/,'');return vis.map((gi,k)=>{const g=stdGroups(a.code)[gi];return '<tr>'+(k===0?`<td rowspan="${vis.length}" style="font-weight:700;position:sticky;left:0;background:#fff;z-index:1;writing-mode:vertical-rl;letter-spacing:.2em;text-align:center;vertical-align:middle">${esc(zhName)}</td>`:'')
+    +`<td style="text-align:left">${esc(shortLabel(g))}</td>`
+    +(stdHasValue(g)?`<td>${cell(g.ceil)}</td><td>${cell(g.vis)}</td><td>${cell(g.xwind)}</td><td>${g.wx==null?'—':esc(wxName(g.wx))}</td><td>${cell(g.runway)}</td>`
       :'<td colspan="5" style="color:#888">未建檔</td>')+'</tr>'}).join('')}).join('');
-  $('stdListBox').innerHTML='<table style="border-collapse:collapse;background:#fff;color:#000;font-size:17px;min-width:660px;width:100%">'
-    +'<thead><tr>'+['機場','標準組','雲幕高≥(呎)','能見度≥(哩)','側風≤(kt)','天氣','跑道≥'].map((h,hi)=>`<th style="position:sticky;top:0;${hi===0?'left:0;z-index:2;':''}background:#eee;color:#000;border:1px solid #bbb;padding:8px;text-align:left;white-space:nowrap">${h}</th>`).join('')+'</tr></thead>'
+  $('stdListBox').innerHTML='<table style="border-collapse:collapse;background:#fff;color:#000;font-size:15px;line-height:1.2;width:100%;table-layout:fixed">'
+    +'<colgroup><col style="width:9%"><col style="width:29%"><col style="width:15%"><col style="width:13%"><col style="width:13%"><col style="width:12%"><col style="width:9%"></colgroup>'
+    +'<thead><tr>'+['機場','標準組','雲幕≥<br>呎','能見≥<br>哩','側風≤<br>kt','天氣','跑道≥'].map((h,hi)=>`<th style="position:sticky;top:0;${hi===0?'left:0;z-index:2;':''}background:#eee;color:#000;border:1px solid #bbb;padding:3px 2px;text-align:center;line-height:1.2">${h}</th>`).join('')+'</tr></thead>'
     +'<tbody>'+rows+'</tbody></table>';
-  $('stdListBox').querySelectorAll('td').forEach(td=>{td.style.border='1px solid #bbb';td.style.padding='8px';td.style.color=td.style.color||'#000'});}
+  $('stdListBox').querySelectorAll('td').forEach(td=>{td.style.border='1px solid #bbb';td.style.padding='3px 2px';td.style.lineHeight='1.2';td.style.whiteSpace='normal';td.style.overflow='visible';td.style.color=td.style.color||'#000'});}
 document.querySelectorAll('.gearBtn').forEach(b=>b.onclick=()=>{const o=$('stdEditBox').style.display==='none';if(o){$('newAirportBox').style.display='none';$('newAirportToggle').textContent='新增機場'}$('stdEditBox').style.display=o?'block':'none';if(o){refreshStdList();$('stdEditBox').scrollIntoView({block:'nearest'})}}); // 齒輪開內建機場標準編輯面板，兩模式起飛條件區都有
 $('stdLeaveBtn').onclick=()=>{$('stdEditBox').style.display='none'}; // 離開關閉編輯面板回主畫面，草稿保留
 $('stdListBtn').onclick=()=>{const o=$('stdListBox').style.display==='none';if(o)renderStdList();$('stdListBox').style.display=o?'block':'none';$('stdListBtn').textContent=o?'收起清單':'檢視清單'};
