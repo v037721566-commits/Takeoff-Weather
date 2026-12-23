@@ -1,15 +1,21 @@
 {
- "updated": "2026-12-23T05:29:56.276566+00:00",
+ "updated": "2026-12-23T07:48:50.783628+00:00",
  "stations": {
   "RCFN": {
-   "issueTime": "2026-12-23T05:00:00.000Z",
-   "rawTAF": "TAF RCFN 230500Z 2306/2406 05007KT 9999 FEW015 BKN032 BECMG 2312/2314 35005KT BECMG 2322/2324 02005KT",
+   "issueTime": "2026-12-23T06:50:00.000Z",
+   "rawTAF": "TAF AMD RCFN 230650Z 2306/2406 05007KT 9999 FEW015 BKN032 TEMPO 2306/2310 3500 RA FEW010 BKN020 BECMG 2312/2314 35005KT BECMG 2322/2324 02005KT",
    "fcsts": [
     {
      "timeFrom": 1798005600,
      "timeTo": 1798027200,
      "fcstChange": null,
      "wxString": null
+    },
+    {
+     "timeFrom": 1798005600,
+     "timeTo": 1798020000,
+     "fcstChange": "TEMPO",
+     "wxString": "RA"
     },
     {
      "timeFrom": 1798027200,
