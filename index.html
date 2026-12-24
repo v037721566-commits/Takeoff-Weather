@@ -147,8 +147,8 @@ table.byTime .rowName{position:sticky;left:0;z-index:1;min-width:64px;width:64px
 <button type="button" class="sub" id="rwyArchiveBtn" style="display:none">跑道狀況存檔</button>
 <div id="rwyArchive" style="display:none"></div>
 <button type="button" class="sub" id="noteToggle">說明</button>
-<div id="note" style="display:none;font-size:17px;line-height:1.6"><ul style="margin:8px 0;padding-left:1.4em"><li style="margin:6px 0">查詢時間：以輸入時間起半小時查詢，半小時無資料自動延長至1小時。</li><li style="margin:6px 0">預測標準：內建機場標準依各機場起降、備降標準判斷；自訂條件以自訂值判斷，「發動機/安控/出廠」在自訂條件的「載入」選單。</li><li style="margin:6px 0">日、夜依各機場日出日落，跑道選逆風方向；正側風時兩個跑道方向的結果都顯示。</li><li style="margin:6px 0">佳山不允許備降，只能當起飛機場；志航夜間跑道22不允許起降。</li><li style="margin:6px 0">機場點選：只有軍機場或軍民合用機場可點選（未選白點、起飛藍點、備降綠點），民用機場灰點不可選；東沙、南沙縮小地圖拖過去點選，↺ 回台灣本島。</li><li style="margin:6px 0">預報來源：Open-Meteo 逐小時預報，能見度、風向風速為預報值。</li><li style="margin:6px 0">雲幕高推估：以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕；低雲量達 80% 或能見度低於 3 哩的低雲／霧天氣，再以濕度剖面推估取較低者，較保守，霧天不因低雲量低就當無雲幕），僅供參考。</li><li style="margin:6px 0">官方資料：民航局航空氣象服務網 METAR（台灣 18 機場，含嘉義、花蓮、金門、馬祖與離島）與 aviationweather.gov TAF，約每 20 分鐘更新；TAF 只有桃園、松山、高雄、清泉崗、台南、豐年、馬公 7 個機場有資料。</li><li style="margin:6px 0">危險天氣：依 ICAO 顯著天氣定義（雷暴、凍降水／凍霧、中大降水、低吹／吹塵沙雪、塵暴、沙暴、颮、漏斗雲、塵捲風、火山灰），出現即提醒並判不符合；霧與輕降水不在此列。</li><li style="margin:6px 0">參考機場：岡山參考台南、新竹參考桃園、屏南與屏北參考高雄、志航參考豐年、佳山參考花蓮、東沙參考高雄，南沙無官方資料（預報用座標）；側風改用中央氣象署最近監測站即時風（佳山用花蓮風、東沙用高雄風）＋原機場跑道方向計算。</li><li style="margin:6px 0">存檔：官方 METAR 每 20 分鐘存檔保留近三天，可回查危險天氣發布是否如同軟體宣告。</li><li style="margin:6px 0">匯入資料庫：匯入檔包含的類別全部覆蓋現有資料。</li><li style="margin:6px 0">雷達回波：直接連結國家災害防救科技中心 NCDR 原網站即時圖原樣顯示（按按鍵開啟，時間以原網站為準，需網路）。</li><li style="margin:6px 0">衛星雲圖：中央氣象署 Himawari 彩色、台灣地區圖，依查詢窗（輸入時間起半小時）自動選圖播放（原圖每 10 分鐘一張，需網路），可雙指放大縮小、拖曳移動，點兩下回到預設顯示。</li><li style="margin:6px 0">離線：離線時顯示最後一次查詢結果。</li></ul></div>
-<div id="version">版本 v130</div>
+<div id="note" style="display:none;font-size:17px;line-height:1.6"><ul style="margin:8px 0;padding-left:1.4em"><li style="margin:6px 0">查詢時間：以輸入時間起半小時查詢，半小時無資料自動延長至1小時。</li><li style="margin:6px 0">預測標準：內建機場標準依各機場起降、備降標準判斷；自訂條件以自訂值判斷，「發動機/安控/出廠」在自訂條件的「載入」選單。</li><li style="margin:6px 0">日、夜依各機場日出日落，跑道選逆風方向；正側風時兩個跑道方向的結果都顯示。</li><li style="margin:6px 0">佳山不允許備降，只能當起飛機場；志航夜間跑道22不允許起降。</li><li style="margin:6px 0">機場點選：只有軍機場或軍民合用機場可點選（未選白點、起飛藍點、備降綠點），民用機場灰點不可選；東沙、南沙縮小地圖拖過去點選，↺ 回台灣本島。</li><li style="margin:6px 0">預報來源：Open-Meteo 逐小時預報，能見度、風向風速為預報值。</li><li style="margin:6px 0">雲幕高推估：以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕；低雲量達 80% 或能見度低於 3 哩的低雲／霧天氣，再以濕度剖面推估取較低者，較保守，霧天不因低雲量低就當無雲幕），僅供參考。</li><li style="margin:6px 0">官方資料：民航局航空氣象服務網 METAR（台灣 18 機場，含嘉義、花蓮、金門、馬祖與離島）與 aviationweather.gov TAF，約每 20 分鐘更新；TAF 只有桃園、松山、高雄、清泉崗、台南、豐年、馬公 7 個機場有資料。</li><li style="margin:6px 0">危險天氣：依 ICAO 顯著天氣定義（雷暴、凍降水／凍霧、中大降水、低吹／吹塵沙雪、塵暴、沙暴、颮、漏斗雲、塵捲風、火山灰），再加濃霧低能見度（霧且能見度小於1哩），出現即提醒並判不符合；霧但能見度1哩以上與輕降水不在此列。</li><li style="margin:6px 0">參考機場：岡山參考台南、新竹參考桃園、屏南與屏北參考高雄、志航參考豐年、佳山參考花蓮、東沙參考高雄，南沙無官方資料（預報用座標）；側風改用中央氣象署最近監測站即時風（佳山用花蓮風、東沙用高雄風）＋原機場跑道方向計算。</li><li style="margin:6px 0">存檔：官方 METAR 每 20 分鐘存檔保留近三天，可回查危險天氣發布是否如同軟體宣告。</li><li style="margin:6px 0">匯入資料庫：匯入檔包含的類別全部覆蓋現有資料。</li><li style="margin:6px 0">雷達回波：直接連結國家災害防救科技中心 NCDR 原網站即時圖原樣顯示（按按鍵開啟，時間以原網站為準，需網路）。</li><li style="margin:6px 0">衛星雲圖：中央氣象署 Himawari 彩色、台灣地區圖，依查詢窗（輸入時間起半小時）自動選圖播放（原圖每 10 分鐘一張，需網路），可雙指放大縮小、拖曳移動，點兩下回到預設顯示。</li><li style="margin:6px 0">離線：離線時顯示最後一次查詢結果。</li></ul></div>
+<div id="version">版本 v132</div>
 </section>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -260,7 +260,7 @@ function judgeMetrics(m,lim){ // m:{ceil,ceilUnknown,vis,xMax,wxSev,danger,tafBa
   const bad={ceil:!isNaN(lim.ceil)&&m.ceil!=null&&m.ceil<lim.ceil,
     vis:!isNaN(lim.vis)&&m.vis!=null&&!isNaN(m.vis)&&m.vis<lim.vis,
     xw:!isNaN(lim.xwind)&&m.xMax!=null&&m.xMax>lim.xwind,
-    wx:!isNaN(lim.wx)&&m.wxSev!=null&&m.wxSev>=lim.wx};
+    wx:(!!m.danger)||(!isNaN(lim.wx)&&m.wxSev!=null&&m.wxSev>=lim.wx)}; // 危險天氣天氣欄變紅
   const fail=bad.ceil||bad.vis||bad.xw||bad.wx||m.danger||m.tafBad;
   const missing=(!isNaN(lim.ceil)&&m.ceilUnknown)||(!isNaN(lim.vis)&&(m.vis==null||isNaN(m.vis)))||(!m.sideUnjudged&&!isNaN(lim.xwind)&&m.xMax==null)||(!isNaN(lim.wx)&&m.wxSev==null);
   return{base:fail?'fail':missing?'missing':'ok',bad};
@@ -723,12 +723,13 @@ function xMaxOf(xw,gustX){return xw==null&&gustX==null?null:Math.max(xw||0,gustX
 function xwTxt(xw,gustX){return xw==null?(gustX==null?'—':'—('+gustX.toFixed(0)+')'):xw.toFixed(0)+(gustX!=null&&gustX>xw+1?'('+gustX.toFixed(0)+')':'')}
 // 結果「風向/風速」列：風向度／風速 kt（陣風括號）；VRB、靜風、無資料分開標示，不可拿缺值當靜風
 function windTxt(wdir,wspd,wgst){
-  const gust=wgst!=null&&isFinite(wgst)?'('+Math.round(wgst)+')':'';
+  const spd=(wspd!=null&&isFinite(wspd))?Math.round(wspd):null;
+  const gust=(wgst!=null&&isFinite(wgst)&&Math.round(wgst)>(spd==null?0:spd))?'('+Math.round(wgst)+')':''; // 陣風不大於平均風不顯示括號（預報/測站換算會出現 12(11)、12(12)，看起來像打錯）
   if(wspd===0)return '靜風'+gust;
-  const dirDeg=(typeof wdir==='number'&&isFinite(wdir))?Math.round(((wdir%360)+360)%360):null;
+  const dirDeg=(typeof wdir==='number'&&isFinite(wdir)&&wdir>=0)?Math.round(((wdir%360)+360)%360):null;
   const dir=(wdir==='VRB'||wdir===-1)?'VRB':(dirDeg==null?null:String(dirDeg===0?360:dirDeg).padStart(3,'0')+'°'); // 正北風顯示 360°：METAR 北風是 360、氣象署/預報北風是 0，不可顯示 000°（000 是靜風代碼，靜風上方已分開顯示）
   if(dir==null&&wspd==null&&!gust)return '無資料';
-  return (dir==null?'無風向':dir)+'/'+(wspd==null||!isFinite(wspd)?'—':Math.round(wspd))+gust;
+  return (dir==null?'無風向':dir)+'/'+(spd==null?'—':spd===0?'<1':spd)+gust; // 預報微風 0.4kt 四捨五入變 0 會誤讀靜風，顯示 <1
 }
 // 無官方 METAR/TAF 的機場：雲幕、能見、危險天氣參考指定機場；側風改用中央氣象署最近監測站即時風＋原機場跑道方向
 const REF={
@@ -751,7 +752,8 @@ async function fetchOfficial(file){
 // 危險天氣依 ICAO Annex 3 顯著天氣（significant weather）定義：
 // 雷暴 TS、凍降水 FZ、凍霧 FZFG、中／大降水（含陣雨 SH，無「-」即中度）、
 // 低吹／吹塵沙雪 DR/BL、塵暴 DS、沙暴 SS、颮 SQ、漏斗雲 FC、塵捲風 PO、火山灰 VA。
-// 一般霧 FG、輕降水（-RA 等）、靄 BR 不在此列（能見度另依條件判斷）。
+// 濃霧低能見度（霧 FG 且能見度<1哩）也算危險（2026-12-25 清泉崗發布危險天氣，使用者選定門檻）；
+// 霧但能見度>=1哩、輕降水（-RA 等）、靄 BR 不在此列。
 
 // 天氣情況文字：預報用 Open-Meteo weather_code，官方用 METAR 電碼
 function wxCodeText(c){return {0:'晴',1:'大致晴',2:'多雲',3:'陰',45:'霧',48:'霧',51:'毛毛雨',53:'毛毛雨',55:'毛毛雨',56:'凍毛毛雨',57:'凍毛毛雨',61:'小雨',63:'雨',65:'大雨',66:'凍雨',67:'凍雨',71:'小雪',73:'雪',75:'大雪',77:'雪粒',80:'偶小雨',81:'陣雨',82:'大陣雨',85:'陣雪',86:'陣雪',95:'雷暴',96:'雷暴冰雹',99:'雷暴冰雹'}[c]||'—'}
@@ -793,12 +795,13 @@ function parseVisib(v){
   if(m){const f=(m[2]?+m[2]:0)+(+m[3])/(+m[4]);return m[1]==='M'||m[1]==='<'?f-0.01:f}
   return parseFloat(s);
 }
-function dangerWx(wx){
+function dangerWx(wx,visMi){ // visMi 能見度（哩），無資料傳 null/NaN 不誤判濃霧
   const toks=String(wx||'').toUpperCase().split(/\s+/).filter(Boolean);
   const out=[];
   const has=re=>toks.some(t=>re.test(t));
   if(has(/TS/))out.push('雷暴（TS）');
   if(has(/FZFG/))out.push('凍霧（FZFG）');
+  else if(has(/(^|[+-]|VC|MI|BC|PR)FG$/)&&visMi!=null&&!isNaN(visMi)&&visMi<1)out.push('濃霧低能見度（FG，能見<1哩）');
   else if(has(/FZ(RA|DZ|SN|PL|GR|GS)/))out.push('凍降水（FZ）');
   // 中／大降水：電碼不以「-」開頭且含降水碼（RA/SN/DZ/GR/GS/PL/SG/IC/UP）
   if(toks.some(t=>!t.startsWith('-')&&!t.includes('TS')&&!t.includes('FZ')&&!t.includes('BL')&&!t.includes('DR')&&/(RA|SN|DZ|GR|GS|PL|SG|IC|UP)/.test(t.replace(/^\+/,'').replace(/^VC/,''))&&!/^(BR|FG|HZ|FU|DU|SA|VA)$/.test(t)))
@@ -819,16 +822,27 @@ function tafDanger(a,taf){ // 回傳 TAF 中危險天氣時段 [{from,to,labels}
   if(!s||!Array.isArray(s.fcsts))return [];
   // TAF 規則：BECMG 只寫有變化的項目，天氣電碼沒寫＝原天氣持續（寫 NSW 才算結束）；
   // 直接看各段 wxString 會讓危險天氣在 BECMG 假性中斷。FM 是完整新狀況，沒寫＝無天氣。
-  let prevailing=null;
-  const periods=s.fcsts.map(f=>{
+  // TAF 存檔 fcsts 沒存能見度，從 rawTAF 各段解析（段序與 fcsts 對齊）；fcsts 若有 visib（哩）優先用
+  const rawVis=(()=>{const raw=String(s.rawTAF||'').toUpperCase();const m=raw.match(/\b\d{4}\/\d{4}\b/);if(!m)return[];
+    const rest=raw.slice(m.index+m[0].length);
+    const groups=rest.split(/\b(?=BECMG\b|TEMPO\b|PROB\d{2}\b|FM\d{6}\b)/).map(g=>g.trim()).filter(Boolean);
+    return groups.map(g=>{if(/\bCAVOK\b/.test(g))return 6.21;
+      const sm=g.match(/(?:^|\s)([MP])?(?:(\d+)\s+)?(\d+)\/(\d+)SM\b/);if(sm)return ((sm[2]?+sm[2]:0)+(+sm[3])/(+sm[4]))-(sm[1]==='M'?0.01:0);
+      const whole=g.match(/(?:^|\s)P?(\d+)SM\b/);if(whole)return +whole[1];
+      const mt=g.match(/(?:^|\s)(\d{4})(?:\s|$)/);return mt?+mt[1]/1609.34:null});})();
+  let prevailing=null,prevailingVis=null;
+  const periods=s.fcsts.map((f,fi)=>{
     const ch=String(f.fcstChange||'').toUpperCase();
     let wx=f.wxString;
+    let vis=(typeof f.visib==='number')?f.visib:(fi<rawVis.length?rawVis[fi]:null);
     if(ch===''||ch==='BECMG'||ch.startsWith('FM')){
       if(wx==null&&ch==='BECMG')wx=prevailing;
+      if(vis==null&&ch==='BECMG')vis=prevailingVis; // BECMG 沒寫能見度＝原能見度持續
       prevailing=(wx&&wx.trim().toUpperCase()!=='NSW')?wx:null;
+      prevailingVis=vis;
       wx=prevailing;
-    }
-    return{from:f.timeFrom,to:f.timeTo,labels:dangerWx(wx)};
+    }else if(vis==null)vis=prevailingVis; // TEMPO 只寫有變化的項目，沒寫能見度看原狀況
+    return{from:f.timeFrom,to:f.timeTo,labels:dangerWx(wx,vis)};
   }).filter(x=>x.labels.length&&x.from!=null&&x.to!=null).sort((x,y)=>x.from-y.from);
   const merged=[]; // 相鄰／重疊且同標籤合併，警示不重複列
   for(const p of periods){
@@ -976,7 +990,7 @@ function metarRecord(a,metar,cwa,limC,limV,limX,limWx,tafBad,limRunway){
   }
   const xMax=xMaxOf(xw,gustX);
   const wxCodes=((m.wxString||'')+' '+wxTokensFromRaw(rawBody).join(' ')).trim(); // 只判天氣電碼：晴天無電碼＝晴，整段原文會變「—」誤判無資料
-  const danger=dangerWx(wxCodes);
+  const danger=dangerWx(wxCodes,isNaN(vis)?null:vis);
   const wxTxt=wxMetarText(wxCodes);const wxSev=wxSeverity(wxTxt);
   const metrics={ceil,ceilUnknown,vis:isNaN(vis)?null:vis,xMax,wxSev,danger:danger.length>0,tafBad:!!tafBad,sideUnjudged:false,wdir:ref&&ref.cwaId?(xw==null?-2:((cwa&&cwa.stations&&cwa.stations[ref.cwaId])?cwa.stations[ref.cwaId].wdir:-2)):(m.wspd===0?null:(typeof m.wdir==='number'?m.wdir:(vrb?-1:-2)))}; // wdir 供選逆風跑道方向：>=0 風向、-1=VRB、null=靜風、-2=無風向資料（測站過舊/風向缺值）
   const base=judgeMetrics(metrics,{ceil:limC,vis:limV,xwind:limX,wx:limWx}).base;
@@ -986,7 +1000,7 @@ function metarRecord(a,metar,cwa,limC,limV,limX,limWx,tafBad,limRunway){
     vis:{txt:visTxt,bad:!isNaN(limV)&&!isNaN(vis)&&vis<limV},
     wind,
     xw:{txt:xwTxt(xw,gustX),bad:!isNaN(limX)&&xMax!=null&&xMax>limX},
-    wx:{txt:wxTxt,bad:!isNaN(limWx)&&wxSev!=null&&wxSev>=limWx},
+    wx:{txt:wxTxt,bad:danger.length>0||(!isNaN(limWx)&&wxSev!=null&&wxSev>=limWx)},
     verdict:verdictOf(key,base,limRunway),
     notes:xwNote?`<div><small>${xwNote}</small></div>`:'',
     dangerNotes:danger.length?`<div class="bad dangerAlert">⚠ ${hhmm} METAR 危險天氣：${danger.join('、')}，判不符合</div>`:''};
@@ -1007,7 +1021,7 @@ function histRecords(a,hist,from,to,limC,limV,limX,limWx,taf,limRunway){
     const xw=ref||wspd==null?null:wspd===0?0:(wdir===-1?wspd:(wdir==null?null:xwind(wdir,wspd,a.rwy)));
     const gustX=ref||wgst==null?null:(wdir===-1?wgst:(wdir==null?null:xwind(wdir,wgst,a.rwy)));
     const xMax=xMaxOf(xw,gustX);
-    const danger=dangerWx(wx);
+    const danger=dangerWx(wx,vis);
     const wxTxt=wxMetarText(wx);const wxSev=wxSeverity(wxTxt);const tafBad=tafDanger(a,taf).some(p=>p.from*1000<=t.getTime()&&p.to*1000>t.getTime());
     const metrics={ceil,ceilUnknown,vis,xMax,wxSev,danger:danger.length>0,tafBad,sideUnjudged:!!ref,wdir:ref?-2:(wspd===0?null:(wdir==null?-2:wdir))}; // 參考機場存檔風是參考站的，不拿來選本機場跑道方向；標無風向資料，不可標靜風 // 參考機場側風無存檔、未判斷（下方有註明），不因此整欄判無資料
     const base=judgeMetrics(metrics,{ceil:limC,vis:limV,xwind:limX,wx:limWx}).base;
@@ -1018,7 +1032,7 @@ function histRecords(a,hist,from,to,limC,limV,limX,limWx,taf,limRunway){
       vis:{txt:vis==null?'—':(vis>=6.21?'6+':vis.toFixed(1)),bad:!isNaN(limV)&&vis!=null&&vis<limV},
       wind:{txt:ref?'無資料':windTxt(wdir,wspd,wgst),bad:false}, // 參考機場存檔風是參考站的、側風未判斷，風列不拿參考風冒充本機場風
       xw:{txt:xwTxt(xw,gustX),bad:!isNaN(limX)&&xMax!=null&&xMax>limX},
-      wx:{txt:wxTxt,bad:!isNaN(limWx)&&wxSev!=null&&wxSev>=limWx},
+      wx:{txt:wxTxt,bad:danger.length>0||(!isNaN(limWx)&&wxSev!=null&&wxSev>=limWx)},
       verdict:verdictOf(key,base,limRunway)};
   });
   const notes=ref&&!isNaN(limX)?`<div><small>側風無存檔（即時用${ref.cwaName?ref.cwaName+'站':ref.name+'風'}），未判斷</small></div>`:'';
@@ -1054,7 +1068,7 @@ function timeTable(records,limRunway,stdCtx,code){ // stdCtx 只在內建機場�
 function airportBlock(a,off,fc,tafLine,nextDay,limRunway,stdCtx,role){
   const ref=REF[a.code];
   const noStd=!!stdCtx&&!stdVariants(a.code,stdCtx.role).some(g=>stdHasValue(g)&&!isForbiddenGroup(a.code,g)); // 只建禁止組等於未建可用標準 // 四組（日夜×兩方向）全未建才整區未建檔；單列未建該組在判斷列標未建檔
-  let alerts=(tafLine||'')+(off.dangerNotes||'');
+  let alerts=(tafLine||'')+(off.dangerNotes||'')+(fc.dangerNotes||'');
   if(noStd)alerts=alerts.split('，判不符合').join('（未建檔，未判斷）'); // 未建檔判斷列寫「未建檔」，警示不可同時寫判不符合
   const offBody=off.records&&off.records.length?timeTable(off.records,limRunway,stdCtx,a.code)
     :`<div><small>${esc(off.note||'此時段無資料')}</small></div>`;
@@ -1151,7 +1165,7 @@ $('query').onclick=async()=>{commitTimePick(); // 選單還開著就直接查詢
     if((offByCode[a.code].records||[]).some(r=>r.t&&new Date(r.t).getDate()!==from.getDate()))nextDay=true; // 官方欄跨午夜也要標次日（預報查詢失敗時也一樣）
     try{
       if(!fcCache[a.code])fcCache[a.code]=await fetchAirport(a);const d=fcCache[a.code],h=d.hourly;
-      const records=[];
+      const records=[];let fcDangerNotes='';
       for(let i=0;i<h.time.length;i++){
         const t=new Date(h.time[i]);if(t.getTime()+3600e3<=from.getTime()||t>to)continue; // 逐小時列代表該小時，與查詢窗重疊就列（08:25 查半小時看得到 08:00 那列）
         if(t.getDate()!==from.getDate())nextDay=true; // 跨午夜：時間只顯示時:分，要另外標明次日
@@ -1181,19 +1195,21 @@ $('query').onclick=async()=>{commitTimePick(); // 選單還開著就直接查詢
         const xOk=isNaN(lims.xwind)||xMax==null||xMax<=lims.xwind;
         const tafBad=t.getTime()+3600e3>nowMs&&tafDanger(a,taf).some(p=>p.from*1000<t.getTime()+3600e3&&p.to*1000>t.getTime()); // TAF 危險天氣時段內一律不符合；已過去的列看存檔 METAR，不拿現在的 TAF 回頭判過去
         const wxTxt=wxCodeText(h.weather_code?h.weather_code[i]:null);const wxSev=wxSeverity(wxTxt);const wxMiss=!isNaN(lims.wx)&&wxSev==null;const wxOk=isNaN(lims.wx)||wxSev==null||wxSev<lims.wx;
-        const ok=cOk&&vOk&&xOk&&wxOk&&!tafBad;const base=!ok?'fail':(cMiss||vMiss||xMiss||wxMiss)?'missing':'ok'; // 預報缺資料判無資料，不判不符合也不放行（與官方一致）
+        const fcDanger=(h.weather_code&&(h.weather_code[i]===45||h.weather_code[i]===48)&&visMi!=null&&visMi<1)?'濃霧低能見度（霧，能見<1哩）':null; // 預報霧且能見<1哩判危險；無能見資料不誤判
+        if(fcDanger)fcDangerNotes+=`<div class="bad dangerAlert">⚠ ${h.time[i].slice(11,16)} 預報危險天氣：${fcDanger}，判不符合</div>`;
+        const ok=cOk&&vOk&&xOk&&wxOk&&!tafBad&&!fcDanger;const base=!ok?'fail':(cMiss||vMiss||xMiss||wxMiss)?'missing':'ok'; // 預報缺資料判無資料，不判不符合也不放行（與官方一致）
         const key=a.code+'-fc-'+h.time[i];
-        records.push({hhmm:h.time[i].slice(11,16),key,base,t:t.getTime(),metrics:{ceil:noCeil?null:ceil,ceilUnknown:!noCeil&&ceil==null,vis:visMi,xMax,wxSev,danger:false,tafBad,sideUnjudged:false,wdir:h.wind_speed_10m[i]===0?null:(h.wind_direction_10m[i]==null?-2:h.wind_direction_10m[i])},
+        records.push({hhmm:h.time[i].slice(11,16),key,base,t:t.getTime(),metrics:{ceil:noCeil?null:ceil,ceilUnknown:!noCeil&&ceil==null,vis:visMi,xMax,wxSev,danger:!!fcDanger,tafBad,sideUnjudged:false,wdir:h.wind_speed_10m[i]===0?null:(h.wind_direction_10m[i]==null?-2:h.wind_direction_10m[i])},
           ceil:{txt:noCeil?'無':ceil==null?'無資料':Math.round(ceil),bad:!cOk},
           vis:{txt:visMi==null?'—':visMi.toFixed(1),bad:!vOk},
           wind:{txt:windTxt(h.wind_direction_10m[i],h.wind_speed_10m[i],h.wind_gusts_10m[i]),bad:false},
           xw:{txt:xwTxt(xw,gustX),bad:!xOk},
-          wx:{txt:wxTxt,bad:!wxOk},
+          wx:{txt:wxTxt,bad:!wxOk||!!fcDanger},
           verdict:verdictOf(key,base,lims.runway)});
       }
       if(stale()){abortStale();return null}
       success++;
-      fcByCode[a.code]={records,note:records.length?'':'時段內無資料'};
+      fcByCode[a.code]={records,note:records.length?'':'時段內無資料',dangerNotes:fcDangerNotes};
     }catch(e){
       if(stale()){abortStale();return null}
       fcByCode[a.code]={records:[],note:'預測查詢失敗（可能離線）'};
