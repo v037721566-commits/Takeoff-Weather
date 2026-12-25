@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T18:16:27.914122+00:00",
+ "updated": "2026-12-25T22:39:39.011110+00:00",
  "stations": {
   "RCFN": {
    "issueTime": "2026-12-25T17:00:00.000Z",
@@ -134,19 +134,13 @@
    ]
   },
   "RCQC": {
-   "issueTime": "2026-12-25T17:00:00.000Z",
-   "rawTAF": "TAF RCQC 251700Z 2518/2618 02030G40KT 9999 SCT008 BKN014 BKN025 TX21/2605Z TN16/2521Z BECMG 2601/2604 01022G32KT FEW012 BKN020 BKN040 TEMPO 2606/2611 FEW012 BKN100 BECMG 2612/2615 FEW012 BKN200",
+   "issueTime": "2026-12-25T22:10:00.000Z",
+   "rawTAF": "TAF AMD RCQC 252210Z 2522/2618 02035G45KT 9999 SCT010 BKN018 BKN025 TX21/2605Z TN16/2523Z TEMPO 2606/2611 FEW012 BKN100 BECMG 2614/2617 01022G32KT FEW012 BKN200",
    "fcsts": [
     {
-     "timeFrom": 1798221600,
-     "timeTo": 1798246800,
+     "timeFrom": 1798236000,
+     "timeTo": 1798293600,
      "fcstChange": null,
-     "wxString": null
-    },
-    {
-     "timeFrom": 1798246800,
-     "timeTo": 1798286400,
-     "fcstChange": "BECMG",
      "wxString": null
     },
     {
@@ -156,7 +150,7 @@
      "wxString": null
     },
     {
-     "timeFrom": 1798286400,
+     "timeFrom": 1798293600,
      "timeTo": 1798308000,
      "fcstChange": "BECMG",
      "wxString": null
