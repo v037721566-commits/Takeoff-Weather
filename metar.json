@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T14:11:49.834767+00:00",
+ "updated": "2026-12-27T14:53:02.021349+00:00",
  "stations": {
   "RCFN": {
    "reportTime": "2026-12-27T12:00:00Z",
@@ -25,9 +25,9 @@
    "rawOb": "METAR RCFN 271200Z 01006KT 330V040 9999 -RA FEW012 SCT020 BKN045 15/09 Q1025 NOSIG RMK A3027(Q)="
   },
   "RCKH": {
-   "reportTime": "2026-12-27T14:00:00Z",
-   "wdir": 350,
-   "wspd": 4,
+   "reportTime": "2026-12-27T14:30:00Z",
+   "wdir": 20,
+   "wspd": 5,
    "wgst": null,
    "visib": "6+",
    "clouds": [
@@ -37,15 +37,15 @@
     },
     {
      "cover": "SCT",
-     "base": 4200
+     "base": 3300
     },
     {
      "cover": "BKN",
-     "base": 6300
+     "base": 8000
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCKH 271400Z 35004KT 310V070 9999 FEW017 SCT042 BKN063 16/10 Q1023 NOSIG RMK A3021(S)="
+   "rawOb": "METAR RCKH 271430Z 02005KT 9999 FEW017 SCT033 BKN080 16/10 Q1023 NOSIG RMK A3021(T)="
   },
   "RCMQ": {
    "reportTime": "2026-12-27T14:00:00Z",
@@ -109,9 +109,9 @@
    "rawOb": "METAR RCQC 271400Z 02017G27KT 9999 FEW008 BKN025 BKN060 15/12 Q1024 RMK A3026="
   },
   "RCSS": {
-   "reportTime": "2026-12-27T14:00:00Z",
+   "reportTime": "2026-12-27T14:30:00Z",
    "wdir": 100,
-   "wspd": 7,
+   "wspd": 5,
    "wgst": null,
    "visib": "6+",
    "clouds": [
@@ -129,11 +129,11 @@
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCSS 271400Z 10007KT 9999 FEW018 BKN032 BKN050 12/07 Q1027 NOSIG RMK A3033(L)="
+   "rawOb": "METAR RCSS 271430Z 10005KT 9999 FEW018 BKN032 BKN050 12/07 Q1027 NOSIG RMK A3033(M)="
   },
   "RCTP": {
-   "reportTime": "2026-12-27T14:00:00Z",
-   "wdir": 50,
+   "reportTime": "2026-12-27T14:30:00Z",
+   "wdir": 60,
    "wspd": 12,
    "wgst": null,
    "visib": "6+",
@@ -148,7 +148,7 @@
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCTP 271400Z 05012KT 9999 FEW015 BKN040 12/08 Q1027 NOSIG RMK A3033(K)="
+   "rawOb": "METAR RCTP 271430Z 06012KT 9999 FEW015 BKN040 13/08 Q1026 NOSIG RMK A3032(L)="
   },
   "RCCM": {
    "reportTime": "2026-12-27T10:00:00Z",
