@@ -111,6 +111,7 @@ table.byTime .rowName{position:sticky;left:0;z-index:1;min-width:64px;width:64px
 <div id="backupMsg" style="color:#ffd54f;line-height:1.3;min-height:1.3em"></div>
 <label>內建機場標準建檔</label>
 <select id="stdAirport" aria-label="選擇建檔機場"></select>
+<div class="limit"><label>能見度單位</label><select id="stdVisUnit" aria-label="建檔能見度單位"><option value="mi">哩</option><option value="m">公尺</option></select></div>
 <div id="stdForm"></div>
 <button type="button" id="stdSave">存入內建機場標準</button>
 <button type="button" class="sub" id="stdClear">清除此機場建檔</button>
@@ -148,7 +149,7 @@ table.byTime .rowName{position:sticky;left:0;z-index:1;min-width:64px;width:64px
 <div id="rwyArchive" style="display:none"></div>
 <button type="button" class="sub" id="noteToggle">說明</button>
 <div id="note" style="display:none;font-size:17px;line-height:1.6"><ul style="margin:8px 0;padding-left:1.4em"><li style="margin:6px 0">查詢時間：以輸入時間起半小時查詢，半小時無資料自動延長至1小時。</li><li style="margin:6px 0">預測標準：內建機場標準依各機場起降、備降標準判斷；自訂條件以自訂值判斷，「發動機/安控/出廠」在自訂條件的「載入」選單。</li><li style="margin:6px 0">日、夜依各機場日出日落，跑道選逆風方向；正側風時兩個跑道方向的結果都顯示。</li><li style="margin:6px 0">佳山不允許備降，只能當起飛機場；志航夜間跑道22不允許起降。</li><li style="margin:6px 0">機場點選：只有軍機場或軍民合用機場可點選（未選白點、起飛藍點、備降綠點），民用機場灰點不可選；東沙、南沙縮小地圖拖過去點選，↺ 回台灣本島。</li><li style="margin:6px 0">預報來源：Open-Meteo 逐小時預報，能見度、風向風速為預報值。</li><li style="margin:6px 0">雲幕高推估：以低雲量與溫度露點差推估（低雲量達 50% 以上視為雲幕；低雲量達 80% 或能見度低於 3 哩的低雲／霧天氣，再以濕度剖面推估取較低者，較保守，霧天不因低雲量低就當無雲幕），僅供參考。</li><li style="margin:6px 0">官方資料：民航局航空氣象服務網 METAR（台灣 18 機場，含嘉義、花蓮、金門、馬祖與離島）與 aviationweather.gov TAF，約每 10 分鐘更新；TAF 只有桃園、松山、高雄、清泉崗、台南、豐年、馬公 7 個機場有資料。</li><li style="margin:6px 0">危險天氣：依 ICAO 顯著天氣定義（雷暴、凍降水／凍霧、中大降水、低吹／吹塵沙雪、塵暴、沙暴、颮、漏斗雲、塵捲風、火山灰），再加濃霧低能見度（霧且能見度小於1哩），出現即提醒並判不符合；霧但能見度1哩以上與輕降水不在此列。</li><li style="margin:6px 0">參考機場：岡山參考台南、新竹參考桃園、屏南與屏北參考高雄、志航參考豐年、佳山參考花蓮、東沙參考高雄，南沙無官方資料（預報用座標）；側風改用中央氣象署最近監測站即時風（佳山用花蓮風、東沙用高雄風）＋原機場跑道方向計算。</li><li style="margin:6px 0">存檔：官方 METAR 每 10 分鐘存檔保留近三天，可回查危險天氣發布是否如同軟體宣告。</li><li style="margin:6px 0">匯入資料庫：匯入檔包含的類別全部覆蓋現有資料。</li><li style="margin:6px 0">雷達回波：直接連結國家災害防救科技中心 NCDR 原網站即時圖原樣顯示（按按鍵開啟，時間以原網站為準，需網路）。</li><li style="margin:6px 0">衛星雲圖：中央氣象署 Himawari 彩色、台灣地區圖，依查詢窗（輸入時間起半小時）自動選圖播放（原圖每 10 分鐘一張，需網路），可雙指放大縮小、拖曳移動，點兩下回到預設顯示。</li><li style="margin:6px 0">離線：離線時顯示最後一次查詢結果。</li></ul></div>
-<div id="version">版本 v134</div>
+<div id="version">版本 v135</div>
 </section>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -426,12 +427,18 @@ $('modeStd').onclick=()=>setMode('std');$('modeCustom').onclick=()=>setMode('cus
 renderMode();
 const WX_OPTS=[['','不判斷'],['0','晴'],['1','大致晴'],['2','多雲'],['3','陰'],['4','偶小雨'],['5','小雨'],['6','雨'],['7','大雨'],['8','陣雨'],['9','雷雨'],['11','霧'],['10','靄']];
 let stdFormCode=null;
+let stdVisUnit=localStorage.getItem('tw_stdVisUnit')==='m'?'m':'mi'; // 建檔能見度顯示單位（哩/公尺），內部建檔值一律存哩，判斷與結果顯示不變
+const MI_M=1609.344;
+function fmtVisMi(mi){if(mi==null||!isFinite(mi))return'';const r2=Math.round(mi*100)/100;return String(Math.abs(mi-r2)<=0.001?r2:Math.round(mi*10000)/10000)} // 哩顯示：接近兩位小數就顯示兩位（4828公尺換回3哩不漂移），否則四位（3000公尺=1.8641哩，換回公尺仍3000）
+function visToForm(mi){return mi==null?'':(stdVisUnit==='m'?String(Math.round(mi*MI_M)):fmtVisMi(mi))} // 已存哩值→表單顯示值
+function visFromForm(v){const n=parseFloat(v);return stdVisUnit==='m'?Math.round(n/MI_M*1e6)/1e6:n} // 表單值→存入哩值（公尺填值換算，空白/無效由呼叫端先處理）
 let stdDrafts={}; // 每機場未存入的建檔修改先留著：切換建檔下拉、新增機場、匯入都不可把草稿洗掉
-function stdFormValues(){const v={};const groups=stdFormCode?stdGroups(stdFormCode):[];for(let i=0;i<12;i++)for(const f of ['ceil','vis','xwind','wx','runway']){const el=$(`std-${i}-${f}`);v[i+'-'+f]=el?el.value:(groups[i]&&groups[i][f]!=null?String(groups[i][f]):'')}return v} // 發動機組不顯示、無輸入格，值以已存建檔為準保留（供載入選單）
+function stdFormValues(){const v={};const groups=stdFormCode?stdGroups(stdFormCode):[];for(let i=0;i<12;i++)for(const f of ['ceil','vis','xwind','wx','runway']){const el=$(`std-${i}-${f}`);v[i+'-'+f]=el?el.value:(groups[i]&&groups[i][f]!=null?(f==='vis'?visToForm(groups[i][f]):String(groups[i][f])):'')}return v} // 發動機組不顯示、無輸入格，值以已存建檔為準保留（供載入選單）
 function stdValuesDirty(code,vals){const groups=stdGroups(code);
   for(let i=0;i<12;i++){const g=groups[i];
     for(const f of ['ceil','vis','xwind']){const a=String(vals[i+'-'+f]).trim(),b=g[f]==null?'':String(g[f]);
-      if((a==='')!==(b==='')||(a!==''&&parseFloat(a)!==parseFloat(b)))return true}
+      if((a==='')!==(b===''))return true;
+      if(a!==''){const av=f==='vis'?visFromForm(a):parseFloat(a);if(!(Math.abs(av-parseFloat(b))<=(f==='vis'?0.001:0)))return true}} // 能見度表單可能是公尺，換成哩再比（容許公尺取整誤差），切單位不誤判未存修改
     if(String(vals[i+'-wx'])!==(g.wx==null?'':String(g.wx)))return true;
     const ra=rwyNorm(String(vals[i+'-runway']).trim())||String(vals[i+'-runway']).trim(),rb=rwyNorm(g.runway||'')||'';
     if(ra!==rb)return true}
@@ -451,7 +458,7 @@ function renderStdForm(preserve,skipCapture){
     +stdVisibleIdx(code).map(i=>{const g=allG[i];return `<details class="card" style="margin:8px 0"${i===0?' open':''}><summary id="std-sum-${i}" style="font-weight:700;font-size:20px;padding:6px 0">${esc(g.label)}標準${stdHasValue(g)?'':'（未建檔）'}</summary>`
     +(i%2?`<button type="button" class="sub" data-copy-runway="${i}" style="margin:6px 0;white-space:nowrap">同${esc(rwyLabel(allG[i^1].heading))}</button><div id="stdCopyMsg-${i}" style="color:#ffd54f;line-height:1.3"></div>`:'')
     +`<div class="limit"><label>雲幕高 AGL呎 ≥</label><input id="std-${i}-ceil" type="number" inputmode="numeric" autocomplete="off" value="${g.ceil!=null?g.ceil:''}"></div>`
-    +`<div class="limit"><label>能見度 哩 ≥</label><input id="std-${i}-vis" type="number" inputmode="decimal" step="0.1" autocomplete="off" value="${g.vis!=null?g.vis:''}"></div>`
+    +`<div class="limit"><label>能見度 ${stdVisUnit==='m'?'公尺':'哩'} ≥</label><input id="std-${i}-vis" type="number" inputmode="${stdVisUnit==='m'?'numeric':'decimal'}" step="${stdVisUnit==='m'?'100':'0.1'}" autocomplete="off" value="${visToForm(g.vis)}"></div>`
     +`<div class="limit"><label>側風 kt ≤</label><input id="std-${i}-xwind" type="number" inputmode="numeric" autocomplete="off" value="${g.xwind!=null?g.xwind:''}"></div>`
     +`<div class="limit"><label>天氣（等於或更嚴重不符合）</label><select id="std-${i}-wx">${WX_OPTS.map(o=>`<option value="${o[0]}"${String(g.wx!=null?g.wx:'')===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></div>`
     +`<div class="limit"><label>跑道狀況 ≥（3碼）</label><input id="std-${i}-runway" type="text" inputmode="numeric" pattern="[0-6]*" maxlength="3" autocomplete="off" placeholder="例如 555" value="${g.runway||''}"></div></details>`}).join('');
@@ -471,6 +478,15 @@ $('stdForm').addEventListener('click',e=>{const btn=e.target.closest('[data-copy
     btn.closest('details').open=true;syncStdSummary(i);
     say('已帶入同'+srcLabel+'標準，可再修改，記得按「存入內建機場標準」')},true)}); // 同組同日夜、另一跑道方向一鍵帶入，不跳走
 $('stdAirport').addEventListener('change',()=>{renderStdForm();$('stdMsg').textContent=stdDrafts[$('stdAirport').value]?'此機場有未存入的建檔修改，記得按「存入內建機場標準」':''});
+$('stdVisUnit').value=stdVisUnit;
+$('stdVisUnit').addEventListener('change',()=>{const to=$('stdVisUnit').value;if(to===stdVisUnit)return;const from=stdVisUnit;
+  captureStdDraft(); // 先以舊單位收草稿（含未存修改），下面連草稿一起換算，重繪才不會洗掉已填值
+  const conv=v=>{const t=String(v).trim();if(t==='')return v;const n=parseFloat(t);if(!isFinite(n))return v;const mi=from==='m'?n/MI_M:n;return to==='m'?String(Math.round(mi*MI_M)):fmtVisMi(mi)}; // 已填數值跟著換算，空白不變0、無效值原樣保留待存入時提示
+  for(let i=0;i<12;i++){const el=$(`std-${i}-vis`);if(el)el.value=conv(el.value)}
+  for(const code in stdDrafts)for(let i=0;i<12;i++){const k=i+'-vis';if(k in stdDrafts[code])stdDrafts[code][k]=conv(stdDrafts[code][k])} // 其他機場草稿同樣換算，切過去不重複換算
+  stdVisUnit=to;localStorage.setItem('tw_stdVisUnit',to);
+  renderStdForm(false,true);refreshStdList(); // skipCapture：表單值已換算，不可再以舊單位收草稿；重繪更新標籤/step，草稿值已在上方換算
+  $('stdMsg').textContent='能見度單位改為'+(to==='m'?'公尺':'哩')+'，已填數值已換算'});
 function keepScroll(fn,force){const y=window.scrollY;fn();const a=document.activeElement;const focusField=a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)&&a.id.startsWith('std-');if(Math.abs(window.scrollY-y)>2&&(force||!focusField))window.scrollTo(0,y);requestAnimationFrame(()=>{const a2=document.activeElement;if(Math.abs(window.scrollY-y)>2&&a2&&$('stdEditBox').contains(a2)&&(force||!/^(INPUT|SELECT|TEXTAREA)$/.test(a2.tagName)))window.scrollTo(0,y)})} // 存入驗證失敗會 focus 到錯誤欄位，那種捲動不可被還原掉 // 建檔輸入/存入造成訊息或結果區高度改變時，iOS 會把畫面捲到最後面；保留原捲動位置，停留在欄位附近
 ['input','change'].forEach(ev=>$('stdForm').addEventListener(ev,e=>{const m=/^std-(\d+)-/.exec(e.target.id||'');if(m){syncStdSummary(+m[1]);const t=(+m[1])|1;const b=document.querySelector(`[data-copy-runway="${t}"]`);if(b)delete b.dataset.armed;const near=$('stdCopyMsg-'+t);if(near)near.textContent=''} // 改來源方向也一樣：舊「已帶入」訊息與覆蓋確認不可還掛著 // 改了這組，覆蓋確認與就近訊息失效，標題即時跟欄位走
   if(!$('stdMsg').textContent&&!$('backupMsg').textContent)return;keepScroll(()=>{$('stdMsg').textContent='';$('backupMsg').textContent=''},true)})); // 改了建檔輸入，舊的「已存入／已清除／已匯出」訊息不可還掛著讓人以為已存；訊息本來就空時不動版面，避免每輸一個數值畫面跳走
@@ -481,7 +497,7 @@ $('stdSave').onclick=()=>keepScroll(()=>{
     const meta=stdGroups(code)[i];
     const rawRwy=$(`std-${i}-runway`).value.trim();
     if(rawRwy!==''&&!rwyValid(rawRwy)){$('stdMsg').textContent=meta.label+'標準：跑道狀況要填 3 碼、每碼 0～6，例如 555';$(`std-${i}-runway`).closest('details').open=true;$(`std-${i}-runway`).focus();return} // 先驗原始值再正規化：先 rwyNorm 會把 55／789 變 null 靜默丟棄、還顯示已存入，之後匯出又被未存草稿擋下
-    const g={name:meta.name,dn:meta.dn,dir:meta.dir,ceil:num('ceil'),vis:num('vis'),xwind:num('xwind'),
+    const g={name:meta.name,dn:meta.dn,dir:meta.dir,ceil:num('ceil'),vis:num('vis')==null?null:visFromForm(num('vis')),xwind:num('xwind'),
       wx:$(`std-${i}-wx`).value===''?null:+$(`std-${i}-wx`).value,runway:rwyNorm(rawRwy)};
     const badField=['ceil','vis','xwind'].find(f=>g[f]!=null&&(!isFinite(g[f])||g[f]<0)); // 無限大存進 JSON 會變 null，存入後該項會悄悄變未建檔，存檔當下擋下
     if(badField){$('stdMsg').textContent=meta.label+'標準：雲幕高、能見度、側風要填有效數字、不可填負數';$(`std-${i}-${badField}`).closest('details').open=true;$(`std-${i}-${badField}`).focus();return}
@@ -626,11 +642,11 @@ function renderStdList(){const wxName=v=>{const o=WX_OPTS.find(x=>x[0]===String(
   // 清單機場由北到南、同緯度先西再東；機場名只留中文直排窄欄，行距縮小，390px 寬完整顯示不截斷
   const rows=allAirports().filter(a=>isSelectable(a.code)).slice().sort((a,b)=>(b.lat-a.lat)||(a.lng-b.lng)).map(a=>{const vis=stdVisibleIdx(a.code);const zhName=a.name.replace(/[（(].*$/,'');return vis.map((gi,k)=>{const g=stdGroups(a.code)[gi];return '<tr>'+(k===0?`<td rowspan="${vis.length}" style="font-weight:700;position:sticky;left:0;background:#1b3a4d;color:#fff;z-index:1;writing-mode:vertical-rl;letter-spacing:.2em;text-align:center;vertical-align:middle">${esc(zhName)}</td>`:'')
     +`<td style="text-align:left">${esc(shortLabel(g))}</td>`
-    +(stdHasValue(g)?`<td>${cell(g.ceil)}</td><td>${cell(g.vis)}</td><td>${cell(g.xwind)}</td><td>${g.wx==null?'—':esc(wxName(g.wx))}</td><td>${cell(g.runway)}</td>`
+    +(stdHasValue(g)?`<td>${cell(g.ceil)}</td><td>${cell(visToForm(g.vis))}</td><td>${cell(g.xwind)}</td><td>${g.wx==null?'—':esc(wxName(g.wx))}</td><td>${cell(g.runway)}</td>`
       :'<td colspan="5" style="color:#9fb6c4">未建檔</td>')+'</tr>'}).join('')}).join('');
   $('stdListBox').innerHTML='<table style="border-collapse:collapse;background:#16303f;color:#fff;font-size:15px;line-height:1.2;width:100%;table-layout:fixed">'
-    +'<colgroup><col style="width:11%"><col style="width:25%"><col style="width:14%"><col style="width:12%"><col style="width:12%"><col style="width:15%"><col style="width:11%"></colgroup>'
-    +'<thead><tr>'+['機場','標準組','雲幕<br>≥呎','能見<br>≥哩','側風<br>≤kt','天氣','跑道<br>≥'].map((h,hi)=>`<th style="position:sticky;top:0;${hi===0?'left:0;z-index:2;':''}background:#22465c;color:#fff;border:1px solid #4a6b7d;padding:3px 2px;text-align:center;line-height:1.2;white-space:normal;overflow:visible">${h}</th>`).join('')+'</tr></thead>'
+    +'<colgroup><col style="width:11%"><col style="width:23%"><col style="width:14%"><col style="width:15%"><col style="width:12%"><col style="width:14%"><col style="width:11%"></colgroup>'
+    +'<thead><tr>'+['機場','標準組','雲幕<br>≥呎','能見<br>≥'+(stdVisUnit==='m'?'公尺':'哩'),'側風<br>≤kt','天氣','跑道<br>≥'].map((h,hi)=>`<th style="position:sticky;top:0;${hi===0?'left:0;z-index:2;':''}background:#22465c;color:#fff;border:1px solid #4a6b7d;padding:3px 2px;text-align:center;line-height:1.2;white-space:normal;overflow:visible">${h}</th>`).join('')+'</tr></thead>'
     +'<tbody>'+rows+'</tbody></table>';
   $('stdListBox').querySelectorAll('td').forEach(td=>{td.style.border='1px solid #4a6b7d';td.style.padding='3px 2px';td.style.lineHeight='1.2';td.style.whiteSpace='normal';td.style.overflow='visible';td.style.color=td.style.color||'#fff'});}
 document.querySelectorAll('.gearBtn').forEach(b=>b.onclick=()=>{const o=$('stdEditBox').style.display==='none';if(o){$('newAirportBox').style.display='none';$('newAirportToggle').textContent='新增機場'}$('stdEditBox').style.display=o?'block':'none';if(o){refreshStdList();$('stdEditBox').scrollIntoView({block:'nearest'})}}); // 齒輪在預測標準區右上角，開內建機場標準編輯面板
