@@ -1,7 +1,8 @@
 name: 更新官方 METAR／TAF／氣象署測站風
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    # 每 10 分鐘、錯開整點（UTC 分鐘與台北相同）：配合 :00／:30 發報後幾分鐘抓，縮短落後
+    - cron: "4,14,24,34,44,54 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
@@ -98,7 +99,7 @@ jobs:
           python3 - <<'PY'
           import json, urllib.request, urllib.parse, datetime, pathlib, re, csv, io, sys
           # 歷史 METAR 存檔：history-YYYY-MM.json，每筆 [epoch分鐘, 雲幕呎或null, 能見哩, 風向(-1=VRB), 風速kt, 陣風kt或null, 天氣電碼]
-          # 來源：metar.json 最新一報（民航局 18 機場，每 10 分鐘累積）＋ IEM 歷史庫回補 7 機場近三天
+          # 來源：metar.json 最新一報（民航局 18 機場，每 10 分鐘錯開整點累積）＋ IEM 歷史庫回補 7 機場近三天
           now = datetime.datetime.now(datetime.timezone.utc)
           cutoff = now - datetime.timedelta(days=3)
           months = {}
