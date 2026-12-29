@@ -4,6 +4,10 @@ on:
     # 每 10 分鐘、錯開整點（UTC 分鐘與台北相同）：配合 :00／:30 發報後幾分鐘抓，縮短落後
     - cron: "4,14,24,34,44,54 * * * *"
   workflow_dispatch:
+# 外部觸發（Cloudflare Worker）與 GitHub 排程可能同時跑：同一時間只跑一個，後到的排隊等，不取消正在跑的，避免 push 衝突
+concurrency:
+  group: metar-fetch
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
@@ -14,12 +18,24 @@ jobs:
       - name: 抓 aviationweather.gov METAR 與 TAF
         run: |
           python3 - <<'PY'
-          import json, urllib.request, datetime, pathlib
+          import json, urllib.request, datetime, pathlib, time
           ids = "RCTP,RCSS,RCKH,RCMQ,RCNN,RCKU,RCYU,RCFN,RCQS,RCPO,RCAY,RCDC,RCXY,RCQC,RCBS,RCMT,RCFG,RCLY,RCGI,RCKW,RCCM,RCWA"
           def fetch(kind):
               url = f"https://aviationweather.gov/api/data/{kind}?ids={ids}&format=json"
               req = urllib.request.Request(url, headers={"User-Agent": "Takeoff-Weather METAR/TAF fetcher"})
               return json.load(urllib.request.urlopen(req, timeout=30))
+          def retry(label, fn):
+              # 單一來源失敗重試一次；再失敗回 None，其他來源照常，不整批掛掉、不寄失敗 email
+              try:
+                  return fn()
+              except Exception as e:
+                  print(label, "failed, retry once:", e)
+                  time.sleep(5)
+                  try:
+                      return fn()
+                  except Exception as e2:
+                      print(label, "retry failed, skip this source:", e2)
+                      return None
           def save(fname, stations):
               if not stations:
                   print(fname, "no stations, keep old file"); return
@@ -34,7 +50,7 @@ jobs:
               p.write_text(json.dumps(out, ensure_ascii=False, indent=1))
               print(fname, "updated", sorted(stations))
           metar = {}
-          for d in fetch("metar"):
+          for d in retry("aviationweather METAR", lambda: fetch("metar")) or []:
               metar[d["icaoId"]] = {k: d.get(k) for k in ("reportTime", "wdir", "wspd", "wgst", "visib", "clouds", "wxString", "rawOb")}
           # 民航局飛航服務總臺航空氣象服務網：台灣 18 機場 METAR（含嘉義、花蓮、金門、馬祖、離島），aviationweather 只有 7 個
           try:
@@ -62,7 +78,7 @@ jobs:
               print("ANWS fetch failed, keep aviationweather only:", e)
           save("metar.json", metar)
           taf = {}
-          for d in fetch("taf"):
+          for d in retry("aviationweather TAF", lambda: fetch("taf")) or []:
               taf[d["icaoId"]] = {
                   "issueTime": d.get("issueTime"),
                   "rawTAF": d.get("rawTAF"),
@@ -75,8 +91,12 @@ jobs:
           COMPASS = {"北": 0, "北北東": 22.5, "東北": 45, "東北東": 67.5, "東": 90, "東南東": 112.5, "東南": 135, "南南東": 157.5, "南": 180, "南南西": 202.5, "西南": 225, "西南西": 247.5, "西": 270, "西北西": 292.5, "西北": 315, "北北西": 337.5}
           cwa = {}
           for county in sorted(set(WANT.values())):
-              req = urllib.request.Request(f"https://www.cwa.gov.tw/Data/js/Observe/County/{county}.js", headers={"User-Agent": "Takeoff-Weather CWA fetcher"})
-              txt = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
+              def fetch_cwa(county=county):
+                  req = urllib.request.Request(f"https://www.cwa.gov.tw/Data/js/Observe/County/{county}.js", headers={"User-Agent": "Takeoff-Weather CWA fetcher"})
+                  return urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
+              txt = retry(f"CWA county {county}", fetch_cwa)
+              if txt is None:
+                  continue
               for sid, c in WANT.items():
                   if c != county:
                       continue
@@ -92,6 +112,12 @@ jobs:
                   cwa[sid] = {"name": name, "date": date, "time": time, "wdir": COMPASS.get(wdir), "wdirText": wdir,
                               "wspdKt": round(num(wspd) * 1.94384, 1) if num(wspd) is not None else None,
                               "wgstKt": round(num(wgst) * 1.94384, 1) if num(wgst) is not None else None}
+          if cwa:
+              try:
+                  old_cwa = json.loads(pathlib.Path("cwa.json").read_text()).get("stations", {})
+                  old_cwa.update(cwa); cwa = old_cwa
+              except Exception:
+                  pass
           save("cwa.json", cwa)
           PY
       - name: 存檔歷史 METAR（近三天）
