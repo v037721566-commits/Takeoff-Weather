@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T11:04:36.490022+00:00",
+ "updated": "2026-12-29T11:14:47.161126+00:00",
  "stations": {
   "RCFN": {
    "reportTime": "2026-12-29T11:00:00Z",
@@ -85,51 +85,28 @@
    "wxString": "",
    "rawOb": "METAR RCNN 291100Z 36010KT 9999 FEW012 BKN030 BKN060 19/15 Q1019 RMK A3011="
   },
-  "RCQC": {
-   "reportTime": "2026-12-29T11:00:00Z",
-   "wdir": 20,
-   "wspd": 19,
-   "wgst": null,
-   "visib": 5.59,
-   "clouds": [
-    {
-     "cover": "SCT",
-     "base": 500
-    },
-    {
-     "cover": "BKN",
-     "base": 1000
-    },
-    {
-     "cover": "BKN",
-     "base": 1600
-    }
-   ],
-   "wxString": "-RA",
-   "rawOb": "METAR RCQC 291100Z 02019KT 9000 -RA SCT005 BKN010 BKN016 20/18 Q1021 NOSIG RMK A3015 RA AMT T="
-  },
   "RCSS": {
-   "reportTime": "2026-12-29T11:00:00Z",
-   "wdir": 100,
+   "reportTime": "2026-12-29T11:05:00Z",
+   "wdir": 110,
    "wspd": 10,
    "wgst": null,
    "visib": "6+",
    "clouds": [
     {
      "cover": "FEW",
-     "base": 900
+     "base": 800
     },
     {
-     "cover": "BKN",
+     "cover": "SCT",
      "base": 1300
     },
     {
      "cover": "BKN",
-     "base": 5000
+     "base": 2000
     }
    ],
    "wxString": "-RA",
-   "rawOb": "METAR RCSS 291100Z 10010KT 9999 -RA FEW009 BKN013 BKN050 17/15 Q1022 NOSIG RMK A3019 RA AMT 0.4MM(B)="
+   "rawOb": "SPECI RCSS 291105Z 11010KT 9999 -RA FEW008 SCT013 BKN020 17/16 Q1022 NOSIG RMK A3020(C)="
   },
   "RCTP": {
    "reportTime": "2026-12-29T11:00:00Z",
@@ -153,6 +130,29 @@
    ],
    "wxString": "-RA",
    "rawOb": "METAR RCTP 291100Z 04017KT 9000 -RA FEW003 BKN006 BKN015 17/17 Q1022 NOSIG RMK A3020 RA AMT 1.2MM(U)="
+  },
+  "RCQC": {
+   "reportTime": "2026-12-29T11:00:00Z",
+   "wdir": 20,
+   "wspd": 19,
+   "wgst": null,
+   "visib": 5.59,
+   "clouds": [
+    {
+     "cover": "SCT",
+     "base": 500
+    },
+    {
+     "cover": "BKN",
+     "base": 1000
+    },
+    {
+     "cover": "BKN",
+     "base": 1600
+    }
+   ],
+   "wxString": "-RA",
+   "rawOb": "METAR RCQC 291100Z 02019KT 9000 -RA SCT005 BKN010 BKN016 20/18 Q1021 NOSIG RMK A3015 RA AMT T="
   },
   "RCCM": {
    "reportTime": "2026-12-29T10:00:00Z",
