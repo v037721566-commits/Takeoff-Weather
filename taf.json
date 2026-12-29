@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T00:32:04.710701+00:00",
+ "updated": "2026-12-29T02:53:49.749609+00:00",
  "stations": {
   "RCKH": {
    "issueTime": "2026-12-28T23:00:00.000Z",
@@ -134,23 +134,23 @@
    ]
   },
   "RCSS": {
-   "issueTime": "2026-12-28T23:00:00.000Z",
-   "rawTAF": "TAF RCSS 282300Z 2900/2924 09008KT 8000 FEW015 BKN032 TEMPO 2900/2904 29005KT 3000 RA SCT008 BKN012 TEMPO 2904/2910 VRB03KT 5000 RA FEW012 BKN020 TEMPO 2910/2916 5000 RA FEW012 BKN018 TEMPO 2916/2922 FEW012 BKN020",
+   "issueTime": "2026-12-29T02:18:00.000Z",
+   "rawTAF": "TAF AMD RCSS 290218Z 2902/2924 09008KT 8000 SCT007 BKN012 TEMPO 2902/2906 29005KT 3000 RA SCT004 BKN007 BKN015 TEMPO 2906/2910 VRB03KT 5000 RA FEW012 BKN020 TEMPO 2910/2916 5000 RA FEW012 BKN018 TEMPO 2916/2922 FEW012 BKN020",
    "fcsts": [
     {
-     "timeFrom": 1798502400,
+     "timeFrom": 1798509600,
      "timeTo": 1798588800,
      "fcstChange": null,
      "wxString": null
     },
     {
-     "timeFrom": 1798502400,
-     "timeTo": 1798516800,
+     "timeFrom": 1798509600,
+     "timeTo": 1798524000,
      "fcstChange": "TEMPO",
      "wxString": "RA"
     },
     {
-     "timeFrom": 1798516800,
+     "timeFrom": 1798524000,
      "timeTo": 1798538400,
      "fcstChange": "TEMPO",
      "wxString": "RA"
