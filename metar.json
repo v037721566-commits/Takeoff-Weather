@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T13:04:30.148758+00:00",
+ "updated": "2026-12-29T13:24:52.788834+00:00",
  "stations": {
   "RCFN": {
    "reportTime": "2026-12-29T12:00:00Z",
@@ -132,11 +132,11 @@
    "rawOb": "METAR RCSS 291300Z 10007KT 7000 -RA FEW007 SCT012 BKN020 17/16 Q1022 NOSIG RMK A3020 RA AMT 1.0MM(H)="
   },
   "RCTP": {
-   "reportTime": "2026-12-29T13:00:00Z",
-   "wdir": 40,
-   "wspd": 16,
+   "reportTime": "2026-12-29T13:20:00Z",
+   "wdir": 50,
+   "wspd": 15,
    "wgst": null,
-   "visib": 4.97,
+   "visib": 3.11,
    "clouds": [
     {
      "cover": "FEW",
@@ -152,7 +152,7 @@
     }
    ],
    "wxString": "-RA",
-   "rawOb": "METAR RCTP 291300Z 04016KT 8000 -RA FEW004 BKN006 BKN015 17/17 Q1022 RERA NOSIG RMK A3020 RA AMT 2.2MM(A)="
+   "rawOb": "SPECI RCTP 291320Z 05015KT 5000 -RA FEW004 BKN006 BKN015 17/17 Q1022 NOSIG RMK A3020(B)="
   },
   "RCCM": {
    "reportTime": "2026-12-29T10:00:00Z",
