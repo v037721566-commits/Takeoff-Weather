@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T18:04:48.020454+00:00",
+ "updated": "2026-12-30T18:14:26.330623+00:00",
  "stations": {
   "RCFN": {
    "reportTime": "2026-12-30T12:00:00Z",
@@ -15,6 +15,25 @@
    ],
    "wxString": "",
    "rawOb": "METAR RCFN 301200Z 33006KT 9999 FEW025 20/20 Q1012 NOSIG RMK A2991(I)="
+  },
+  "RCKH": {
+   "reportTime": "2026-12-30T18:00:00Z",
+   "wdir": 360,
+   "wspd": 4,
+   "wgst": null,
+   "visib": 1.24,
+   "clouds": [
+    {
+     "cover": "SCT",
+     "base": 300
+    },
+    {
+     "cover": "BKN",
+     "base": 1000
+    }
+   ],
+   "wxString": "BR",
+   "rawOb": "METAR RCKH 301800Z 36004KT 330V030 2000 BR SCT003 BKN010 18/17 Q1013 NOSIG RMK A2993(E)="
   },
   "RCMQ": {
    "reportTime": "2026-12-30T18:00:00Z",
@@ -102,25 +121,6 @@
    ],
    "wxString": "",
    "rawOb": "METAR RCTP 301800Z 12004KT 080V160 9999 FEW012 SCT025 17/16 Q1014 NOSIG RMK A2996(S)="
-  },
-  "RCKH": {
-   "reportTime": "2026-12-30T18:00:00Z",
-   "wdir": 360,
-   "wspd": 4,
-   "wgst": null,
-   "visib": 1.24,
-   "clouds": [
-    {
-     "cover": "SCT",
-     "base": 300
-    },
-    {
-     "cover": "BKN",
-     "base": 1000
-    }
-   ],
-   "wxString": "BR",
-   "rawOb": "METAR RCKH 301800Z 36004KT 330V030 2000 BR SCT003 BKN010 18/17 Q1013 NOSIG RMK A2993(E)="
   },
   "RCCM": {
    "reportTime": "2026-12-30T10:00:00Z",
@@ -283,23 +283,23 @@
    "rawOb": "METAR RCWA 301000Z 02011KT 9999 FEW008 BKN015 19/17 Q1014="
   },
   "RCKU": {
-   "reportTime": "2026-12-30T18:00:00Z",
-   "wdir": 30,
+   "reportTime": "2026-12-30T18:10:00Z",
+   "wdir": 20,
    "wspd": 4,
    "wgst": null,
-   "visib": 1.49,
+   "visib": 1.99,
    "clouds": [
     {
      "cover": "BKN",
-     "base": 400
+     "base": 600
     },
     {
      "cover": "OVC",
-     "base": 1600
+     "base": 2000
     }
    ],
    "wxString": "BR",
-   "rawOb": "METAR RCKU 301800Z 03004KT 2400 BR BKN004 OVC016 19/19 Q1013 RMK A2993="
+   "rawOb": "SPECI RCKU 301810Z 02004KT 3200 BR BKN006 OVC020 19/19 Q1013 RMK A2993="
   },
   "RCGI": {
    "reportTime": "2026-12-30T10:00:00Z",
