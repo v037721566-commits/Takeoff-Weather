@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T22:04:29.967081+00:00",
+ "updated": "2026-12-30T22:14:34.684656+00:00",
  "stations": {
   "RCFN": {
    "reportTime": "2026-12-30T22:00:00Z",
@@ -50,25 +50,6 @@
    "wxString": "FG",
    "rawOb": "METAR RCMQ 302200Z 01001KT 0800 R36/0075N FG SCT002 16/16 Q1016 BECMG TL0000 0800 FG RMK A3002="
   },
-  "RCNN": {
-   "reportTime": "2026-12-30T22:00:00Z",
-   "wdir": 60,
-   "wspd": 2,
-   "wgst": null,
-   "visib": 1.49,
-   "clouds": [
-    {
-     "cover": "BKN",
-     "base": 600
-    },
-    {
-     "cover": "OVC",
-     "base": 3000
-    }
-   ],
-   "wxString": "BR",
-   "rawOb": "METAR RCNN 302200Z 06002KT 2400 BR BKN006 OVC030 15/14 Q1015 NOSIG RMK A2998="
-  },
   "RCQC": {
    "reportTime": "2026-12-30T22:00:00Z",
    "wdir": 10,
@@ -108,8 +89,8 @@
    "rawOb": "METAR RCSS 302200Z 27002KT 9999 FEW015 BKN060 15/14 Q1015 NOSIG RMK A2998(S)="
   },
   "RCTP": {
-   "reportTime": "2026-12-30T22:00:00Z",
-   "wdir": 190,
+   "reportTime": "2026-12-30T22:07:00Z",
+   "wdir": 170,
    "wspd": 6,
    "wgst": null,
    "visib": "6+",
@@ -124,7 +105,26 @@
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCTP 302200Z 19006KT 9999 FEW008 BKN017 16/16 Q1015 NOSIG RMK A2999(A)="
+   "rawOb": "SPECI RCTP 302207Z 17006KT 9999 FEW008 BKN017 16/16 Q1015 NOSIG RMK R23 A2999(B)="
+  },
+  "RCNN": {
+   "reportTime": "2026-12-30T22:00:00Z",
+   "wdir": 60,
+   "wspd": 2,
+   "wgst": null,
+   "visib": 1.49,
+   "clouds": [
+    {
+     "cover": "BKN",
+     "base": 600
+    },
+    {
+     "cover": "OVC",
+     "base": 3000
+    }
+   ],
+   "wxString": "BR",
+   "rawOb": "METAR RCNN 302200Z 06002KT 2400 BR BKN006 OVC030 15/14 Q1015 NOSIG RMK A2998="
   },
   "RCCM": {
    "reportTime": "2026-12-30T10:00:00Z",
@@ -204,7 +204,7 @@
     }
    ],
    "wxString": "-RA BR",
-   "rawOb": "METAR RCYU 302200Z 02005KT 3200 -RA BR SCT006 BKN016 20/19 Q1014 BECMG TL0200 1600 -RA BR INTER BKN014 RMK A2996 RA AMT 2.8MM="
+   "rawOb": "METAR COR RCYU 302200Z 02005KT 3200 -RA BR SCT006 BKN016 20/19 Q1014 BECMG TL0200 1600 -RA BR INTER BKN014 RMK A2996 RA AMT 2.8MM="
   },
   "RCBS": {
    "reportTime": "2026-12-30T22:00:00Z",
@@ -299,7 +299,7 @@
     }
    ],
    "wxString": "FG",
-   "rawOb": "METAR RCKU 302200Z 33002KT 0200 R36/0400D FG BKN002 17/17 Q1014 BECMG TL2300 0200 FG INTER BKN002 RMK A2996="
+   "rawOb": "METAR COR RCKU 302200Z 33002KT 0200 R36/0400N FG BKN002 17/17 Q1014 BECMG TL2300 0200 FG INTER BKN002 RMK A2996="
   },
   "RCGI": {
    "reportTime": "2026-12-30T10:00:00Z",
