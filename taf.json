@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T17:24:35.078271+00:00",
+ "updated": "2026-12-30T21:24:29.424837+00:00",
  "stations": {
   "RCFN": {
    "issueTime": "2026-12-30T17:00:00.000Z",
@@ -31,42 +31,12 @@
     }
    ]
   },
-  "RCKH": {
-   "issueTime": "2026-12-30T17:00:00.000Z",
-   "rawTAF": "TAF RCKH 301700Z 3018/3124 03005KT 4000 BR FEW016 BKN032 BECMG 3101/3103 33009KT 8000 TEMPO 3110/3116 36008KT BECMG 3116/3118 36007KT",
-   "fcsts": [
-    {
-     "timeFrom": 1798653600,
-     "timeTo": 1798678800,
-     "fcstChange": null,
-     "wxString": "BR"
-    },
-    {
-     "timeFrom": 1798678800,
-     "timeTo": 1798732800,
-     "fcstChange": "BECMG",
-     "wxString": "BR"
-    },
-    {
-     "timeFrom": 1798711200,
-     "timeTo": 1798732800,
-     "fcstChange": "TEMPO",
-     "wxString": null
-    },
-    {
-     "timeFrom": 1798732800,
-     "timeTo": 1798761600,
-     "fcstChange": "BECMG",
-     "wxString": "BR"
-    }
-   ]
-  },
   "RCMQ": {
-   "issueTime": "2026-12-30T17:00:00.000Z",
-   "rawTAF": "TAF RCMQ 301700Z 3018/3118 02004KT 0400 FG OVC002 TX24/3105Z TN16/3022Z BECMG 3100/3101 30008KT 4000 BR FEW004 BKN012 BKN030 BECMG 3102/3105 8000 FEW010 BKN050 BECMG 3106/3109 9999 FEW010 SCT030 BKN060 TEMPO 3112/3117 FEW008 BKN020 BKN050",
+   "issueTime": "2026-12-30T21:10:00.000Z",
+   "rawTAF": "TAF AMD RCMQ 302110Z 3021/3118 30004KT 0800 FG SCT002 TX24/3105Z TN16/3022Z BECMG 3100/3101 30008KT 4000 BR FEW004 BKN012 BKN030 BECMG 3102/3105 8000 FEW010 BKN050 BECMG 3106/3109 9999 FEW010 SCT030 BKN060 TEMPO 3112/3117 FEW008 BKN020 BKN050",
    "fcsts": [
     {
-     "timeFrom": 1798653600,
+     "timeFrom": 1798664400,
      "timeTo": 1798675200,
      "fcstChange": null,
      "wxString": "FG"
@@ -238,6 +208,36 @@
      "timeTo": 1798747200,
      "fcstChange": "TEMPO",
      "wxString": "-RA BR"
+    }
+   ]
+  },
+  "RCKH": {
+   "issueTime": "2026-12-30T17:00:00.000Z",
+   "rawTAF": "TAF RCKH 301700Z 3018/3124 03005KT 4000 BR FEW016 BKN032 BECMG 3101/3103 33009KT 8000 TEMPO 3110/3116 36008KT BECMG 3116/3118 36007KT",
+   "fcsts": [
+    {
+     "timeFrom": 1798653600,
+     "timeTo": 1798678800,
+     "fcstChange": null,
+     "wxString": "BR"
+    },
+    {
+     "timeFrom": 1798678800,
+     "timeTo": 1798732800,
+     "fcstChange": "BECMG",
+     "wxString": "BR"
+    },
+    {
+     "timeFrom": 1798711200,
+     "timeTo": 1798732800,
+     "fcstChange": "TEMPO",
+     "wxString": null
+    },
+    {
+     "timeFrom": 1798732800,
+     "timeTo": 1798761600,
+     "fcstChange": "BECMG",
+     "wxString": "BR"
     }
    ]
   }
