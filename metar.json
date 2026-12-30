@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T13:34:31.370711+00:00",
+ "updated": "2026-12-30T13:44:33.853733+00:00",
  "stations": {
   "RCFN": {
    "reportTime": "2026-12-30T12:00:00Z",
@@ -82,7 +82,7 @@
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCQC 301330Z 03006KT 9999 FEW008 SCT018 19/17 Q1016 NOSIG RMK A3001="
+   "rawOb": "METAR COR RCQC 301330Z 03006KT 9999 FEW008 SCT018 19/17 Q1016 RMK A3001="
   },
   "RCSS": {
    "reportTime": "2026-12-30T13:30:00Z",
