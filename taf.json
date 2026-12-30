@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T09:34:34.011065+00:00",
+ "updated": "2026-12-30T11:04:29.701278+00:00",
  "stations": {
   "RCFN": {
    "issueTime": "2026-12-30T05:00:00.000Z",
@@ -38,19 +38,13 @@
    ]
   },
   "RCKH": {
-   "issueTime": "2026-12-30T05:00:00.000Z",
-   "rawTAF": "TAF RCKH 300500Z 3006/3112 35005KT 6000 FEW010 BKN032 TEMPO 3006/3012 32010KT TEMPO 3018/3024 4000 HZ TEMPO 3100/3106 32012KT",
+   "issueTime": "2026-12-30T11:00:00.000Z",
+   "rawTAF": "TAF RCKH 301100Z 3012/3118 35005KT 6000 FEW010 BKN032 TEMPO 3018/3024 4000 HZ TEMPO 3103/3109 32010KT TEMPO 3109/3112 33010KT",
    "fcsts": [
     {
-     "timeFrom": 1798610400,
-     "timeTo": 1798718400,
+     "timeFrom": 1798632000,
+     "timeTo": 1798740000,
      "fcstChange": null,
-     "wxString": null
-    },
-    {
-     "timeFrom": 1798610400,
-     "timeTo": 1798632000,
-     "fcstChange": "TEMPO",
      "wxString": null
     },
     {
@@ -60,8 +54,14 @@
      "wxString": "HZ"
     },
     {
-     "timeFrom": 1798675200,
-     "timeTo": 1798696800,
+     "timeFrom": 1798686000,
+     "timeTo": 1798707600,
+     "fcstChange": "TEMPO",
+     "wxString": null
+    },
+    {
+     "timeFrom": 1798707600,
+     "timeTo": 1798718400,
      "fcstChange": "TEMPO",
      "wxString": null
     }
@@ -164,26 +164,20 @@
    ]
   },
   "RCSS": {
-   "issueTime": "2026-12-30T05:00:00.000Z",
-   "rawTAF": "TAF RCSS 300500Z 3006/3106 27005KT 6000 FEW010 BKN014 TEMPO 3006/3012 28011KT 3200 RA FEW003 BKN008 TEMPO 3012/3018 5000 RA FEW010 BKN025 TEMPO 3018/3024 FEW003 BKN025 TEMPO 3100/3106 28011KT FEW010 BKN032",
+   "issueTime": "2026-12-30T11:00:00.000Z",
+   "rawTAF": "TAF RCSS 301100Z 3012/3112 27005KT 9999 FEW010 BKN032 TEMPO 3012/3018 FEW010 BKN017 TEMPO 3018/3024 FEW010 BKN014 TEMPO 3100/3106 27010KT FEW010 BKN014 TEMPO 3106/3112 30010KT FEW010 BKN017",
    "fcsts": [
     {
-     "timeFrom": 1798610400,
-     "timeTo": 1798696800,
+     "timeFrom": 1798632000,
+     "timeTo": 1798718400,
      "fcstChange": null,
      "wxString": null
-    },
-    {
-     "timeFrom": 1798610400,
-     "timeTo": 1798632000,
-     "fcstChange": "TEMPO",
-     "wxString": "RA"
     },
     {
      "timeFrom": 1798632000,
      "timeTo": 1798653600,
      "fcstChange": "TEMPO",
-     "wxString": "RA"
+     "wxString": null
     },
     {
      "timeFrom": 1798653600,
@@ -196,30 +190,24 @@
      "timeTo": 1798696800,
      "fcstChange": "TEMPO",
      "wxString": null
+    },
+    {
+     "timeFrom": 1798696800,
+     "timeTo": 1798718400,
+     "fcstChange": "TEMPO",
+     "wxString": null
     }
    ]
   },
   "RCTP": {
-   "issueTime": "2026-12-30T05:27:00.000Z",
-   "rawTAF": "TAF COR RCTP 300527Z 3006/3112 27010KT 6000 FEW003 BKN011 TEMPO 3006/3007 33005KT 4000 RA FEW003 BKN006 TEMPO 3007/3012 33010KT 4000 RA FEW003 BKN006 TEMPO 3012/3018 24005KT FEW003 BKN006 TEMPO 3018/3024 21005KT 3200 BR FEW003 BKN020 TEMPO 3100/3103 27005KT FEW010 BKN020 TEMPO 3103/3106 33015KT FEW010 BKN032",
+   "issueTime": "2026-12-30T11:00:00.000Z",
+   "rawTAF": "TAF RCTP 301100Z 3012/3118 27005KT 6000 FEW003 BKN012 TEMPO 3012/3018 34005KT FEW003 BKN007 TEMPO 3018/3024 20005KT 3200 BR FEW003 BKN007 TEMPO 3100/3106 27010KT 4000 BR FEW003 BKN007 TEMPO 3106/3112 33010KT FEW010 BKN022",
    "fcsts": [
     {
-     "timeFrom": 1798610400,
-     "timeTo": 1798718400,
+     "timeFrom": 1798632000,
+     "timeTo": 1798740000,
      "fcstChange": null,
      "wxString": null
-    },
-    {
-     "timeFrom": 1798610400,
-     "timeTo": 1798614000,
-     "fcstChange": "TEMPO",
-     "wxString": "RA"
-    },
-    {
-     "timeFrom": 1798614000,
-     "timeTo": 1798632000,
-     "fcstChange": "TEMPO",
-     "wxString": "RA"
     },
     {
      "timeFrom": 1798632000,
@@ -235,13 +223,13 @@
     },
     {
      "timeFrom": 1798675200,
-     "timeTo": 1798686000,
+     "timeTo": 1798696800,
      "fcstChange": "TEMPO",
-     "wxString": null
+     "wxString": "BR"
     },
     {
-     "timeFrom": 1798686000,
-     "timeTo": 1798696800,
+     "timeFrom": 1798696800,
+     "timeTo": 1798718400,
      "fcstChange": "TEMPO",
      "wxString": null
     }
