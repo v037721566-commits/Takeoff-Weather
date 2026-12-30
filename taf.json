@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T22:54:47.010217+00:00",
+ "updated": "2026-12-30T23:04:32.245900+00:00",
  "stations": {
   "RCFN": {
    "issueTime": "2026-12-30T17:00:00.000Z",
@@ -32,31 +32,31 @@
    ]
   },
   "RCKH": {
-   "issueTime": "2026-12-30T17:00:00.000Z",
-   "rawTAF": "TAF RCKH 301700Z 3018/3124 03005KT 4000 BR FEW016 BKN032 BECMG 3101/3103 33009KT 8000 TEMPO 3110/3116 36008KT BECMG 3116/3118 36007KT",
+   "issueTime": "2026-12-30T23:00:00.000Z",
+   "rawTAF": "TAF RCKH 302300Z 3100/0106 35005KT 6000 FEW010 BKN032 TEMPO 3100/3103 3200 BR TEMPO 3103/3109 33010KT TEMPO 3118/3124 3200 BR",
    "fcsts": [
     {
-     "timeFrom": 1798653600,
-     "timeTo": 1798678800,
+     "timeFrom": 1798675200,
+     "timeTo": 1798783200,
      "fcstChange": null,
+     "wxString": null
+    },
+    {
+     "timeFrom": 1798675200,
+     "timeTo": 1798686000,
+     "fcstChange": "TEMPO",
      "wxString": "BR"
     },
     {
-     "timeFrom": 1798678800,
-     "timeTo": 1798732800,
-     "fcstChange": "BECMG",
-     "wxString": "BR"
-    },
-    {
-     "timeFrom": 1798711200,
-     "timeTo": 1798732800,
+     "timeFrom": 1798686000,
+     "timeTo": 1798707600,
      "fcstChange": "TEMPO",
      "wxString": null
     },
     {
-     "timeFrom": 1798732800,
+     "timeFrom": 1798740000,
      "timeTo": 1798761600,
-     "fcstChange": "BECMG",
+     "fcstChange": "TEMPO",
      "wxString": "BR"
     }
    ]
@@ -170,53 +170,53 @@
    ]
   },
   "RCSS": {
-   "issueTime": "2026-12-30T17:00:00.000Z",
-   "rawTAF": "TAF RCSS 301700Z 3018/3118 28005KT 9999 FEW016 BKN032 TEMPO 3103/3108 27010KT TEMPO 3112/3116 33005KT 5000 -RA BR FEW007 BKN017 BECMG 3116/3118 09010KT 6000 -RA FEW010 BKN020",
+   "issueTime": "2026-12-30T23:00:00.000Z",
+   "rawTAF": "TAF RCSS 302300Z 3100/3124 27005KT 6000 FEW010 BKN032 TEMPO 3103/3109 28010KT TEMPO 3112/3118 09005KT 3200 RA FEW010 BKN017 TEMPO 3118/3124 09010KT 4000 -RA FEW010 BKN017",
    "fcsts": [
     {
-     "timeFrom": 1798653600,
-     "timeTo": 1798732800,
+     "timeFrom": 1798675200,
+     "timeTo": 1798761600,
      "fcstChange": null,
      "wxString": null
     },
     {
      "timeFrom": 1798686000,
-     "timeTo": 1798704000,
+     "timeTo": 1798707600,
      "fcstChange": "TEMPO",
      "wxString": null
     },
     {
      "timeFrom": 1798718400,
-     "timeTo": 1798732800,
+     "timeTo": 1798740000,
      "fcstChange": "TEMPO",
-     "wxString": "-RA BR"
+     "wxString": "RA"
     },
     {
-     "timeFrom": 1798732800,
-     "timeTo": 1798740000,
-     "fcstChange": "BECMG",
+     "timeFrom": 1798740000,
+     "timeTo": 1798761600,
+     "fcstChange": "TEMPO",
      "wxString": "-RA"
     }
    ]
   },
   "RCTP": {
-   "issueTime": "2026-12-30T17:00:00.000Z",
-   "rawTAF": "TAF RCTP 301700Z 3018/3124 25005KT 9000 FEW016 BKN032 TEMPO 3018/3024 18005KT 5000 BR FEW005 BKN014 TEMPO 3102/3108 28010KT TEMPO 3108/3112 32008KT BECMG 3112/3114 03012KT 6000 -RA FEW007 BKN011 TEMPO 3114/3120 03018KT 5000 -RA BR FEW010 BKN020",
+   "issueTime": "2026-12-30T23:00:00.000Z",
+   "rawTAF": "TAF RCTP 302300Z 3100/0106 21005KT 9999 FEW010 BKN032 TEMPO 3100/3103 27005KT 4000 BR FEW010 BKN017 TEMPO 3103/3108 27011KT FEW010 BKN017 TEMPO 3108/3112 34010KT FEW010 BKN014 BECMG 3112/3113 02011KT 6000 TEMPO 3113/3119 02019KT 3200 RA FEW010 BKN014 TEMPO 3119/3124 02021KT 4000 -RA FEW010 BKN017",
    "fcsts": [
     {
-     "timeFrom": 1798653600,
+     "timeFrom": 1798675200,
      "timeTo": 1798718400,
      "fcstChange": null,
      "wxString": null
     },
     {
-     "timeFrom": 1798653600,
-     "timeTo": 1798675200,
+     "timeFrom": 1798675200,
+     "timeTo": 1798686000,
      "fcstChange": "TEMPO",
      "wxString": "BR"
     },
     {
-     "timeFrom": 1798682400,
+     "timeFrom": 1798686000,
      "timeTo": 1798704000,
      "fcstChange": "TEMPO",
      "wxString": null
@@ -229,15 +229,21 @@
     },
     {
      "timeFrom": 1798718400,
-     "timeTo": 1798761600,
+     "timeTo": 1798783200,
      "fcstChange": "BECMG",
-     "wxString": "-RA"
+     "wxString": null
     },
     {
-     "timeFrom": 1798725600,
-     "timeTo": 1798747200,
+     "timeFrom": 1798722000,
+     "timeTo": 1798743600,
      "fcstChange": "TEMPO",
-     "wxString": "-RA BR"
+     "wxString": "RA"
+    },
+    {
+     "timeFrom": 1798743600,
+     "timeTo": 1798761600,
+     "fcstChange": "TEMPO",
+     "wxString": "-RA"
     }
    ]
   }
