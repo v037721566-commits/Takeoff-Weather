@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T07:04:35.810038+00:00",
+ "updated": "2026-12-31T07:14:37.861287+00:00",
  "stations": {
   "RCFN": {
    "reportTime": "2026-12-31T07:00:00Z",
@@ -135,19 +135,19 @@
    "rawOb": "METAR RCTP 310700Z 29011KT 9999 FEW010 BKN090 23/19 Q1013 NOSIG RMK A2992(T)="
   },
   "RCCM": {
-   "reportTime": "2026-12-31T06:00:00Z",
-   "wdir": 50,
-   "wspd": 5,
+   "reportTime": "2026-12-31T07:00:00Z",
+   "wdir": 220,
+   "wspd": 3,
    "wgst": null,
    "visib": "6+",
    "clouds": [
     {
-     "cover": "SCT",
+     "cover": "FEW",
      "base": 2000
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCCM 310600Z 05005KT 9999 SCT020 27/16 Q1014="
+   "rawOb": "METAR RCCM 310700Z 22003KT 170V320 9999 FEW020 27/15 Q1014="
   },
   "RCMT": {
    "reportTime": "2026-12-31T07:00:00Z",
@@ -234,9 +234,9 @@
    "rawOb": "METAR RCBS 310700Z 20006KT 7000 FEW025 BKN090 20/17 Q1014 NOSIG RMK A2995(B)="
   },
   "RCFG": {
-   "reportTime": "2026-12-31T06:22:00Z",
-   "wdir": 999,
-   "wspd": 2,
+   "reportTime": "2026-12-31T07:00:00Z",
+   "wdir": 30,
+   "wspd": 6,
    "wgst": null,
    "visib": 2.67,
    "clouds": [
@@ -254,7 +254,7 @@
     }
    ],
    "wxString": "BR",
-   "rawOb": "SPECI RCFG 310622Z VRB02KT 4300 BR SCT004 BKN009 BKN080 17/15 Q1013 BECMG FM0800 04010KT TEMPO 3200 SCT003 BKN006 BKN020 RMK 07003KT/R21 MAX WND 06KT/R03 VRB01KT/NJL A2993(I)="
+   "rawOb": "METAR RCFG 310700Z 03006KT 4300 BR SCT004 BKN009 BKN080 16/15 Q1014 TEMPO 3200 SCT003 BKN007 BKN020 RMK 03004KT/R21 MAX WND 08KT/R03 02006KT/NJL A2995(J)="
   },
   "RCKW": {
    "reportTime": "2026-12-31T07:00:00Z",
@@ -267,14 +267,14 @@
    "rawOb": "METAR RCKW 310700Z 31017KT CAVOK 28/14 Q1011 NOSIG RMK MAX WND 26KT A2986(U)="
   },
   "RCWA": {
-   "reportTime": "2026-12-31T06:00:00Z",
-   "wdir": 140,
-   "wspd": 6,
+   "reportTime": "2026-12-31T07:00:00Z",
+   "wdir": 120,
+   "wspd": 5,
    "wgst": null,
    "visib": "6+",
    "clouds": [],
    "wxString": "",
-   "rawOb": "METAR RCWA 310600Z 14006KT CAVOK 26/19 Q1014="
+   "rawOb": "METAR RCWA 310700Z 12005KT 070V150 CAVOK 26/17 Q1013="
   },
   "RCKU": {
    "reportTime": "2026-12-31T07:00:00Z",
