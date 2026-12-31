@@ -231,7 +231,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add metar.json taf.json cwa.json history-*.json
+          # history 步驟會刪過期月份檔：用引號 pathspec 交給 git 展開（-A 連刪除一起 stage），
+          # 若用 shell glob history-*.json 只會加到還存在的檔案，刪除留 unstaged，
+          # 後面的 pull --rebase 就會因 unstaged changes 直接失敗
+          git add -A -- metar.json taf.json cwa.json 'history-*.json'
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
           git commit -m "更新官方 METAR／TAF／氣象署測站風"
           # 抓取期間若有程式發布推送到 main，直接 push 會 non-fast-forward 失敗、漏掉這一報；
