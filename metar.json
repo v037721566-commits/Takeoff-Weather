@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T20:34:39.093138+00:00",
+ "updated": "2026-12-31T20:54:23.356495+00:00",
  "stations": {
   "RCFN": {
    "reportTime": "2026-12-31T12:00:00Z",
@@ -53,6 +53,25 @@
    ],
    "wxString": "",
    "rawOb": "METAR RCMQ 312030Z 02022G32KT 9999 FEW012 14/12 Q1019 RMK A3011="
+  },
+  "RCNN": {
+   "reportTime": "2026-12-31T20:30:00Z",
+   "wdir": 360,
+   "wspd": 4,
+   "wgst": null,
+   "visib": 3.73,
+   "clouds": [
+    {
+     "cover": "FEW",
+     "base": 1000
+    },
+    {
+     "cover": "SCT",
+     "base": 8000
+    }
+   ],
+   "wxString": "",
+   "rawOb": "METAR RCNN 312030Z 36004KT 6000 FEW010 SCT080 17/14 Q1017 RMK A3006="
   },
   "RCQC": {
    "reportTime": "2026-12-31T20:30:00Z",
@@ -122,25 +141,6 @@
    ],
    "wxString": "",
    "rawOb": "METAR RCTP 312030Z 04017KT 9999 SCT008 BKN020 BKN035 14/10 Q1024 NOSIG RMK A3024(C)="
-  },
-  "RCNN": {
-   "reportTime": "2026-12-31T20:30:00Z",
-   "wdir": 360,
-   "wspd": 4,
-   "wgst": null,
-   "visib": 3.73,
-   "clouds": [
-    {
-     "cover": "FEW",
-     "base": 1000
-    },
-    {
-     "cover": "SCT",
-     "base": 8000
-    }
-   ],
-   "wxString": "",
-   "rawOb": "METAR RCNN 312030Z 36004KT 6000 FEW010 SCT080 17/14 Q1017 RMK A3006="
   },
   "RCCM": {
    "reportTime": "2026-12-31T10:00:00Z",
