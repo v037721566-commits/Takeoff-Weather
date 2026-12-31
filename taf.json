@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T07:24:30.194609+00:00",
+ "updated": "2026-12-31T07:44:39.026695+00:00",
  "stations": {
   "RCFN": {
    "issueTime": "2026-12-31T05:00:00.000Z",
@@ -91,30 +91,6 @@
     },
     {
      "timeFrom": 1798761600,
-     "timeTo": 1798783200,
-     "fcstChange": "BECMG",
-     "wxString": null
-    }
-   ]
-  },
-  "RCNN": {
-   "issueTime": "2026-12-31T05:00:00.000Z",
-   "rawTAF": "TAF RCNN 310500Z 3106/0106 36010KT 9999 FEW012 SCT060 TX21/0105Z TN11/3120Z TEMPO 3118/3123 8000 FEW012 BKN050 BECMG 0101/0104 36014KT",
-   "fcsts": [
-    {
-     "timeFrom": 1798696800,
-     "timeTo": 1798765200,
-     "fcstChange": null,
-     "wxString": null
-    },
-    {
-     "timeFrom": 1798740000,
-     "timeTo": 1798758000,
-     "fcstChange": "TEMPO",
-     "wxString": null
-    },
-    {
-     "timeFrom": 1798765200,
      "timeTo": 1798783200,
      "fcstChange": "BECMG",
      "wxString": null
@@ -231,6 +207,30 @@
      "timeFrom": 1798776000,
      "timeTo": 1798797600,
      "fcstChange": "TEMPO",
+     "wxString": null
+    }
+   ]
+  },
+  "RCNN": {
+   "issueTime": "2026-12-31T05:00:00.000Z",
+   "rawTAF": "TAF RCNN 310500Z 3106/0106 36010KT 9999 FEW012 SCT060 TX21/0105Z TN11/3120Z TEMPO 3118/3123 8000 FEW012 BKN050 BECMG 0101/0104 36014KT",
+   "fcsts": [
+    {
+     "timeFrom": 1798696800,
+     "timeTo": 1798765200,
+     "fcstChange": null,
+     "wxString": null
+    },
+    {
+     "timeFrom": 1798740000,
+     "timeTo": 1798758000,
+     "fcstChange": "TEMPO",
+     "wxString": null
+    },
+    {
+     "timeFrom": 1798765200,
+     "timeTo": 1798783200,
+     "fcstChange": "BECMG",
      "wxString": null
     }
    ]
