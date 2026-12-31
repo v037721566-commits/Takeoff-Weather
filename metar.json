@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T14:24:41.849238+00:00",
+ "updated": "2026-12-31T14:34:28.904478+00:00",
  "stations": {
   "RCFN": {
    "reportTime": "2026-12-31T12:00:00Z",
@@ -25,19 +25,19 @@
    "rawOb": "METAR RCFN 311200Z 02003KT 340V070 9999 FEW015 BKN035 BKN045 23/20 Q1015 NOSIG RMK A2998(M)="
   },
   "RCKH": {
-   "reportTime": "2026-12-31T14:00:00Z",
-   "wdir": 360,
-   "wspd": 7,
+   "reportTime": "2026-12-31T14:30:00Z",
+   "wdir": 10,
+   "wspd": 6,
    "wgst": null,
    "visib": "6+",
    "clouds": [
     {
      "cover": "FEW",
-     "base": 1800
+     "base": 2200
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCKH 311400Z 36007KT 330V030 9999 FEW018 24/14 Q1015 NOSIG RMK A2999(T)="
+   "rawOb": "METAR RCKH 311430Z 01006KT 300V050 9999 FEW022 24/14 Q1015 NOSIG RMK A3000(U)="
   },
   "RCMQ": {
    "reportTime": "2026-12-31T14:00:00Z",
@@ -89,8 +89,8 @@
    "rawOb": "METAR RCQC 311400Z 32006KT 4800 BR FEW012 21/20 Q1017 RMK A3005="
   },
   "RCSS": {
-   "reportTime": "2026-12-31T14:00:00Z",
-   "wdir": 70,
+   "reportTime": "2026-12-31T14:30:00Z",
+   "wdir": 60,
    "wspd": 5,
    "wgst": null,
    "visib": "6+",
@@ -100,21 +100,21 @@
      "base": 1000
     },
     {
-     "cover": "BKN",
+     "cover": "SCT",
      "base": 1800
     },
     {
      "cover": "BKN",
-     "base": 3000
+     "base": 2500
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCSS 311400Z 07005KT 030V110 9999 FEW010 BKN018 BKN030 19/14 Q1019 NOSIG RMK A3009(A)="
+   "rawOb": "METAR RCSS 311430Z 06005KT 020V110 9999 FEW010 SCT018 BKN025 19/14 Q1019 NOSIG RMK A3010(B)="
   },
   "RCTP": {
-   "reportTime": "2026-12-31T14:00:00Z",
+   "reportTime": "2026-12-31T14:30:00Z",
    "wdir": 30,
-   "wspd": 12,
+   "wspd": 14,
    "wgst": null,
    "visib": "6+",
    "clouds": [
@@ -132,7 +132,7 @@
     }
    ],
    "wxString": "-RA",
-   "rawOb": "METAR RCTP 311400Z 03012KT 9999 -RA FEW010 BKN018 BKN025 19/16 Q1019 NOSIG RMK A3010(K)="
+   "rawOb": "METAR RCTP 311430Z 03014KT 9999 -RA FEW010 BKN018 BKN025 18/16 Q1019 NOSIG RMK A3011(L)="
   },
   "RCCM": {
    "reportTime": "2026-12-31T10:00:00Z",
