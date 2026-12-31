@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T19:44:26.353630+00:00",
+ "updated": "2026-12-31T20:04:45.529886+00:00",
  "stations": {
   "RCFN": {
    "issueTime": "2026-12-31T17:00:00.000Z",
@@ -115,42 +115,6 @@
     }
    ]
   },
-  "RCQC": {
-   "issueTime": "2026-12-31T17:00:00.000Z",
-   "rawTAF": "TAF RCQC 311700Z 3118/0118 02018G28KT 9999 SCT008 BKN018 BKN030 TX21/0105Z TN17/3121Z TEMPO 3119/3124 8000 SCT006 BKN010 BKN020 BECMG 0101/0104 02022G32KT TEMPO 0105/0110 FEW012 SCT020 BKN050 BECMG 0111/0114 02016KT",
-   "fcsts": [
-    {
-     "timeFrom": 1798740000,
-     "timeTo": 1798765200,
-     "fcstChange": null,
-     "wxString": null
-    },
-    {
-     "timeFrom": 1798743600,
-     "timeTo": 1798761600,
-     "fcstChange": "TEMPO",
-     "wxString": null
-    },
-    {
-     "timeFrom": 1798765200,
-     "timeTo": 1798801200,
-     "fcstChange": "BECMG",
-     "wxString": null
-    },
-    {
-     "timeFrom": 1798779600,
-     "timeTo": 1798797600,
-     "fcstChange": "TEMPO",
-     "wxString": null
-    },
-    {
-     "timeFrom": 1798801200,
-     "timeTo": 1798826400,
-     "fcstChange": "BECMG",
-     "wxString": null
-    }
-   ]
-  },
   "RCSS": {
    "issueTime": "2026-12-31T17:00:00.000Z",
    "rawTAF": "TAF RCSS 311700Z 3118/0118 09005KT 9999 FEW015 BKN032 TEMPO 3118/3124 5000 RA SCT010 BKN016 TEMPO 0100/0106 09010KT 5000 -RA FEW010 BKN020 TEMPO 0106/0112 07010KT FEW010 BKN022 TEMPO 0112/0118 FEW010 BKN022",
@@ -225,6 +189,42 @@
      "timeFrom": 1798826400,
      "timeTo": 1798848000,
      "fcstChange": "TEMPO",
+     "wxString": null
+    }
+   ]
+  },
+  "RCQC": {
+   "issueTime": "2026-12-31T17:00:00.000Z",
+   "rawTAF": "TAF RCQC 311700Z 3118/0118 02018G28KT 9999 SCT008 BKN018 BKN030 TX21/0105Z TN17/3121Z TEMPO 3119/3124 8000 SCT006 BKN010 BKN020 BECMG 0101/0104 02022G32KT TEMPO 0105/0110 FEW012 SCT020 BKN050 BECMG 0111/0114 02016KT",
+   "fcsts": [
+    {
+     "timeFrom": 1798740000,
+     "timeTo": 1798765200,
+     "fcstChange": null,
+     "wxString": null
+    },
+    {
+     "timeFrom": 1798743600,
+     "timeTo": 1798761600,
+     "fcstChange": "TEMPO",
+     "wxString": null
+    },
+    {
+     "timeFrom": 1798765200,
+     "timeTo": 1798801200,
+     "fcstChange": "BECMG",
+     "wxString": null
+    },
+    {
+     "timeFrom": 1798779600,
+     "timeTo": 1798797600,
+     "fcstChange": "TEMPO",
+     "wxString": null
+    },
+    {
+     "timeFrom": 1798801200,
+     "timeTo": 1798826400,
+     "fcstChange": "BECMG",
      "wxString": null
     }
    ]
