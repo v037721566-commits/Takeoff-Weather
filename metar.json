@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T16:44:45.916403+00:00",
+ "updated": "2026-12-31T16:54:26.958699+00:00",
  "stations": {
   "RCFN": {
    "reportTime": "2026-12-31T12:00:00Z",
@@ -120,27 +120,27 @@
    "rawOb": "SPECI RCSS 311608Z 10007KT 050V120 5000 -RA FEW006 SCT012 BKN025 16/13 Q1020 NOSIG RMK A3014(H)="
   },
   "RCTP": {
-   "reportTime": "2026-12-31T16:35:00Z",
-   "wdir": 20,
-   "wspd": 16,
+   "reportTime": "2026-12-31T16:50:00Z",
+   "wdir": 30,
+   "wspd": 17,
    "wgst": null,
-   "visib": 4.35,
+   "visib": 3.73,
    "clouds": [
     {
-     "cover": "FEW",
-     "base": 600
+     "cover": "SCT",
+     "base": 500
     },
     {
-     "cover": "SCT",
+     "cover": "BKN",
      "base": 1500
     },
     {
      "cover": "BKN",
-     "base": 2500
+     "base": 2200
     }
    ],
    "wxString": "-RA",
-   "rawOb": "SPECI RCTP 311635Z 02016KT 7000 -RA FEW006 SCT015 BKN025 16/14 Q1021 WS ALL RWY NOSIG RMK A3016(R)="
+   "rawOb": "SPECI RCTP 311650Z 03017KT 6000 -RA SCT005 BKN015 BKN022 15/14 Q1021 WS ALL RWY NOSIG RMK A3016(S)="
   },
   "RCCM": {
    "reportTime": "2026-12-31T10:00:00Z",
