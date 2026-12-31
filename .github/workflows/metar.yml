@@ -42,8 +42,18 @@ jobs:
               p = pathlib.Path(fname)
               if p.exists():
                   try:
-                      if json.loads(p.read_text()).get("stations") == stations:
-                          print(fname, "unchanged"); return
+                      old = json.loads(p.read_text())
+                      if old.get("stations") == stations:
+                          # 資料沒變也要讓 updated 反映真實抓取時間，否則延遲警示（>25 分鐘）會誤報；
+                          # 但每 10 分鐘只改時間戳就 commit 太頻繁：updated 滿 15 分鐘才刷新，
+                          # 正常排程下顯示年齡最多約 20 分鐘，不會誤觸 25 分鐘警示，漏跑才會警示
+                          try:
+                              age = datetime.datetime.now(datetime.timezone.utc) - datetime.datetime.fromisoformat(old["updated"])
+                              if age < datetime.timedelta(minutes=15):
+                                  print(fname, "unchanged, updated fresh enough"); return
+                          except Exception:
+                              pass
+                          print(fname, "unchanged, refresh updated timestamp")
                   except Exception:
                       pass
               out = {"updated": datetime.datetime.now(datetime.timezone.utc).isoformat(), "stations": stations}
@@ -222,5 +232,14 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add metar.json taf.json cwa.json history-*.json
-          git diff --cached --quiet || git commit -m "更新官方 METAR／TAF／氣象署測站風"
-          git push
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "更新官方 METAR／TAF／氣象署測站風"
+          # 抓取期間若有程式發布推送到 main，直接 push 會 non-fast-forward 失敗、漏掉這一報；
+          # push 前先 pull --rebase 把資料 commit 疊到最新 main 上，失敗重試幾次
+          for i in 1 2 3; do
+            if git pull --rebase origin main && git push origin HEAD:main; then exit 0; fi
+            echo "push attempt $i failed, retry"
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+          echo "push failed after retries"; exit 1
