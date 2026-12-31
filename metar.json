@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T22:04:31.268858+00:00",
+ "updated": "2026-12-31T22:14:28.262350+00:00",
  "stations": {
   "RCFN": {
    "reportTime": "2026-12-31T22:00:00Z",
@@ -200,7 +200,7 @@
    "rawOb": "METAR RCLM 312200Z 18001KT 9999 FEW012 SCT025 24/21 Q1018 RMK A3007="
   },
   "RCYU": {
-   "reportTime": "2026-12-31T22:00:00Z",
+   "reportTime": "2026-12-31T22:03:00Z",
    "wdir": 20,
    "wspd": 23,
    "wgst": 35,
@@ -219,8 +219,8 @@
      "base": 5000
     }
    ],
-   "wxString": "-RA",
-   "rawOb": "METAR RCYU 312200Z 02023G35KT 9999 -RA FEW010 BKN025 BKN050 17/13 Q1021 NOSIG RMK A3017 RA AMT T="
+   "wxString": "",
+   "rawOb": "SPECI RCYU 312203Z 02023G35KT 9999 FEW010 BKN025 BKN050 17/13 Q1021 NOSIG RMK A3017="
   },
   "RCBS": {
    "reportTime": "2026-12-31T22:00:00Z",
