@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-31T08:14:42.321683+00:00",
+ "updated": "2026-12-31T08:34:44.140188+00:00",
  "stations": {
   "RCFN": {
-   "reportTime": "2026-12-31T08:00:00Z",
-   "wdir": 60,
-   "wspd": 9,
+   "reportTime": "2026-12-31T08:30:00Z",
+   "wdir": 50,
+   "wspd": 10,
    "wgst": null,
    "visib": "6+",
    "clouds": [
@@ -13,25 +13,21 @@
      "base": 1200
     },
     {
-     "cover": "SCT",
-     "base": 1500
-    },
-    {
-     "cover": "FEW",
-     "base": 1600
+     "cover": "BKN",
+     "base": 1800
     },
     {
      "cover": "BKN",
-     "base": 2500
+     "base": 4500
     }
    ],
    "wxString": "VCSH",
-   "rawOb": "METAR RCFN 310800Z 06009KT 9999 VCSH FEW012 SCT015 FEW016TCU BKN025 24/21 Q1011 NOSIG RMK TCU SW A2988(E)="
+   "rawOb": "METAR RCFN 310830Z 05010KT 360V080 9999 VCSH FEW012 BKN018 BKN045 24/21 Q1012 NOSIG RMK A2989(F)="
   },
   "RCKH": {
-   "reportTime": "2026-12-31T08:00:00Z",
+   "reportTime": "2026-12-31T08:30:00Z",
    "wdir": 340,
-   "wspd": 10,
+   "wspd": 8,
    "wgst": null,
    "visib": "6+",
    "clouds": [
@@ -41,11 +37,11 @@
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCKH 310800Z 34010KT 270V040 9999 FEW020 28/12 Q1012 NOSIG RMK 33011KT/R09 A2989(G)="
+   "rawOb": "METAR RCKH 310830Z 34008KT 300V040 9999 FEW020 28/12 Q1012 NOSIG RMK 32010KT/R09 A2990(H)="
   },
   "RCMQ": {
-   "reportTime": "2026-12-31T08:00:00Z",
-   "wdir": 240,
+   "reportTime": "2026-12-31T08:30:00Z",
+   "wdir": 250,
    "wspd": 6,
    "wgst": null,
    "visib": "6+",
@@ -55,16 +51,16 @@
      "base": 1200
     },
     {
-     "cover": "SCT",
+     "cover": "BKN",
      "base": 10000
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCMQ 310800Z 24006KT 9999 FEW012 SCT100 26/14 Q1014 NOSIG RMK A2996="
+   "rawOb": "METAR RCMQ 310830Z 25006KT 9999 FEW012 BKN100 25/15 Q1015 NOSIG RMK A2997="
   },
   "RCNN": {
-   "reportTime": "2026-12-31T08:00:00Z",
-   "wdir": 350,
+   "reportTime": "2026-12-31T08:30:00Z",
+   "wdir": 320,
    "wspd": 8,
    "wgst": null,
    "visib": "6+",
@@ -75,12 +71,12 @@
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCNN 310800Z 35008KT 9999 FEW010 28/11 Q1013 NOSIG RMK A2993="
+   "rawOb": "METAR RCNN 310830Z 32008KT 9999 FEW010 27/12 Q1013 NOSIG RMK A2993="
   },
   "RCQC": {
-   "reportTime": "2026-12-31T08:00:00Z",
-   "wdir": 170,
-   "wspd": 2,
+   "reportTime": "2026-12-31T08:30:00Z",
+   "wdir": 340,
+   "wspd": 3,
    "wgst": null,
    "visib": "6+",
    "clouds": [
@@ -90,12 +86,12 @@
     }
    ],
    "wxString": "",
-   "rawOb": "METAR COR RCQC 310800Z 17002KT 9999 FEW012 28/18 Q1014 NOSIG RMK A2996="
+   "rawOb": "METAR RCQC 310830Z 34003KT 170V340 9999 FEW012 28/18 Q1014 NOSIG RMK A2997="
   },
   "RCSS": {
-   "reportTime": "2026-12-31T08:00:00Z",
-   "wdir": 300,
-   "wspd": 10,
+   "reportTime": "2026-12-31T08:30:00Z",
+   "wdir": 280,
+   "wspd": 8,
    "wgst": null,
    "visib": "6+",
    "clouds": [
@@ -109,12 +105,12 @@
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCSS 310800Z 30010KT 260V350 9999 FEW025 BKN080 22/16 Q1013 NOSIG RMK 31010KT/R10 A2993(O)="
+   "rawOb": "METAR RCSS 310830Z 28008KT 250V320 9999 FEW025 BKN080 21/16 Q1013 NOSIG RMK 28009KT/R10 A2994(P)="
   },
   "RCTP": {
-   "reportTime": "2026-12-31T08:00:00Z",
+   "reportTime": "2026-12-31T08:30:00Z",
    "wdir": 290,
-   "wspd": 8,
+   "wspd": 6,
    "wgst": null,
    "visib": "6+",
    "clouds": [
@@ -128,7 +124,7 @@
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCTP 310800Z 29008KT 9999 FEW010 BKN090 21/19 Q1014 NOSIG RMK A2995(V)="
+   "rawOb": "METAR RCTP 310830Z 29006KT 9999 FEW010 BKN090 20/19 Q1014 NOSIG RMK A2995(W)="
   },
   "RCCM": {
    "reportTime": "2026-12-31T08:00:00Z",
@@ -146,7 +142,7 @@
    "rawOb": "METAR RCCM 310800Z 36005KT 9999 FEW018 25/14 Q1014="
   },
   "RCMT": {
-   "reportTime": "2026-12-31T08:00:00Z",
+   "reportTime": "2026-12-31T08:30:00Z",
    "wdir": 40,
    "wspd": 14,
    "wgst": null,
@@ -166,7 +162,7 @@
     }
    ],
    "wxString": "BR",
-   "rawOb": "METAR RCMT 310800Z 04014KT 3800 BR SCT004 BKN006 BKN020 15/13 Q1015 NOSIG RMK A2998(D)="
+   "rawOb": "METAR RCMT 310830Z 04014KT 3800 BR SCT004 BKN006 BKN020 15/13 Q1015 NOSIG RMK A2999(E)="
   },
   "RCLM": {
    "reportTime": "2026-12-31T08:00:00Z",
@@ -184,19 +180,19 @@
    "rawOb": "METAR RCLM 310800Z 16003KT 9999 FEW012 26/21 Q1014 RMK A2996="
   },
   "RCYU": {
-   "reportTime": "2026-12-31T08:09:00Z",
-   "wdir": 210,
-   "wspd": 5,
+   "reportTime": "2026-12-31T08:30:00Z",
+   "wdir": 180,
+   "wspd": 4,
    "wgst": null,
    "visib": "6+",
    "clouds": [
     {
      "cover": "FEW",
-     "base": 800
+     "base": 1000
     },
     {
      "cover": "BKN",
-     "base": 2000
+     "base": 2500
     },
     {
      "cover": "BKN",
@@ -204,33 +200,33 @@
     }
    ],
    "wxString": "VCSH",
-   "rawOb": "SPECI RCYU 310809Z 21005KT 9999 VCSH FEW008 BKN020 BKN050 21/19 Q1013 NOSIG RMK A2994 VCSH S="
+   "rawOb": "METAR COR RCYU 310830Z 18004KT 9999 VCSH FEW010 BKN025 BKN050 21/19 Q1013 NOSIG RMK A2994 VCSH S="
   },
   "RCBS": {
-   "reportTime": "2026-12-31T08:00:00Z",
+   "reportTime": "2026-12-31T08:30:00Z",
    "wdir": 200,
    "wspd": 4,
    "wgst": null,
-   "visib": 4.35,
+   "visib": 3.73,
    "clouds": [
     {
      "cover": "FEW",
-     "base": 2800
+     "base": 1400
     },
     {
      "cover": "SCT",
-     "base": 10000
+     "base": 9000
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCBS 310800Z 20004KT 7000 FEW028 SCT100 19/17 Q1013 NOSIG RMK A2994(D)="
+   "rawOb": "METAR RCBS 310830Z 20004KT 6000 FEW014 SCT090 19/17 Q1013 BECMG 5000 BR RMK A2994(E)="
   },
   "RCFG": {
-   "reportTime": "2026-12-31T08:00:00Z",
+   "reportTime": "2026-12-31T08:30:00Z",
    "wdir": 40,
-   "wspd": 10,
+   "wspd": 12,
    "wgst": null,
-   "visib": 1.86,
+   "visib": 1.74,
    "clouds": [
     {
      "cover": "SCT",
@@ -241,12 +237,12 @@
      "base": 500
     },
     {
-     "cover": "BKN",
-     "base": 2000
+     "cover": "OVC",
+     "base": 1800
     }
    ],
    "wxString": "BR",
-   "rawOb": "METAR RCFG 310800Z 04010KT 3000 BR SCT003 BKN005 BKN020 16/15 Q1014 NOSIG RMK 05012KT/R21 MAX WND 16KT/R03 04010KT/NJL A2997(M)="
+   "rawOb": "METAR RCFG 310830Z 04012KT 2800 BR SCT003 BKN005 OVC018 15/14 Q1015 TEMPO SCT002 BKN004 OVC016 RMK 06014KT/R21 MAX WND 17KT/R03 05013KT/NJL A2999(N)="
   },
   "RCKW": {
    "reportTime": "2026-12-31T08:00:00Z",
@@ -269,9 +265,9 @@
    "rawOb": "METAR RCWA 310800Z 10003KT CAVOK 26/17 Q1013="
   },
   "RCKU": {
-   "reportTime": "2026-12-31T08:00:00Z",
+   "reportTime": "2026-12-31T08:30:00Z",
    "wdir": 330,
-   "wspd": 8,
+   "wspd": 5,
    "wgst": null,
    "visib": "6+",
    "clouds": [
@@ -281,7 +277,7 @@
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCKU 310800Z 33008KT 9999 FEW012 29/15 Q1013 NOSIG RMK A2992="
+   "rawOb": "METAR RCKU 310830Z 33005KT 9999 FEW012 29/15 Q1013 NOSIG RMK A2992="
   },
   "RCGI": {
    "reportTime": "2026-12-31T08:00:00Z",
