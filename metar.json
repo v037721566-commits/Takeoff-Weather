@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T06:04:37.964837+00:00",
+ "updated": "2026-12-31T06:14:33.520309+00:00",
  "stations": {
   "RCFN": {
    "reportTime": "2026-12-31T06:00:00Z",
@@ -123,9 +123,9 @@
    "rawOb": "METAR RCTP 310600Z 28010KT 9999 FEW010 22/19 Q1013 NOSIG RMK A2993(R)="
   },
   "RCCM": {
-   "reportTime": "2026-12-31T05:00:00Z",
-   "wdir": 70,
-   "wspd": 6,
+   "reportTime": "2026-12-31T06:00:00Z",
+   "wdir": 50,
+   "wspd": 5,
    "wgst": null,
    "visib": "6+",
    "clouds": [
@@ -135,7 +135,7 @@
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCCM 310500Z 07006KT 9999 SCT020 27/17 Q1015="
+   "rawOb": "METAR RCCM 310600Z 05005KT 9999 SCT020 27/16 Q1014="
   },
   "RCMT": {
    "reportTime": "2026-12-31T06:00:00Z",
@@ -255,14 +255,14 @@
    "rawOb": "METAR RCKW 310600Z 31019KT CAVOK 27/16 Q1011 NOSIG RMK A2988(T)="
   },
   "RCWA": {
-   "reportTime": "2026-12-31T05:00:00Z",
-   "wdir": 120,
-   "wspd": 7,
+   "reportTime": "2026-12-31T06:00:00Z",
+   "wdir": 140,
+   "wspd": 6,
    "wgst": null,
    "visib": "6+",
    "clouds": [],
    "wxString": "",
-   "rawOb": "METAR RCWA 310500Z 12007KT CAVOK 26/21 Q1014="
+   "rawOb": "METAR RCWA 310600Z 14006KT CAVOK 26/19 Q1014="
   },
   "RCKU": {
    "reportTime": "2026-12-31T06:00:00Z",
