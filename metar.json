@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T21:04:39.926116+00:00",
+ "updated": "2026-12-31T21:14:27.178258+00:00",
  "stations": {
   "RCFN": {
    "reportTime": "2026-12-31T12:00:00Z",
@@ -120,9 +120,9 @@
    "rawOb": "METAR RCSS 312100Z VRB04KT 8000 -RA FEW006 BKN025 BKN032 14/08 Q1024 NOSIG RMK A3026(M)="
   },
   "RCTP": {
-   "reportTime": "2026-12-31T21:00:00Z",
+   "reportTime": "2026-12-31T21:02:00Z",
    "wdir": 40,
-   "wspd": 19,
+   "wspd": 18,
    "wgst": null,
    "visib": "6+",
    "clouds": [
@@ -140,7 +140,7 @@
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCTP 312100Z 04019KT 9999 SCT008 BKN020 BKN035 14/10 Q1024 NOSIG RMK A3025(D)="
+   "rawOb": "SPECI RCTP 312102Z 04018KT 9999 SCT008 BKN020 BKN035 14/10 Q1024 WS R05L NOSIG RMK A3026(E)="
   },
   "RCCM": {
    "reportTime": "2026-12-31T10:00:00Z",
