@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T18:54:29.248044+00:00",
+ "updated": "2027-01-01T19:04:28.145185+00:00",
  "stations": {
   "RCFN": {
    "reportTime": "2027-01-01T12:00:00Z",
@@ -25,9 +25,9 @@
    "rawOb": "METAR RCFN 011200Z 35007KT 320V040 9999 FEW012 SCT020 BKN040 16/12 Q1024 NOSIG RMK A3026(Q)="
   },
   "RCKH": {
-   "reportTime": "2027-01-01T18:00:00Z",
-   "wdir": 20,
-   "wspd": 5,
+   "reportTime": "2027-01-01T19:00:00Z",
+   "wdir": 350,
+   "wspd": 4,
    "wgst": null,
    "visib": "6+",
    "clouds": [
@@ -41,16 +41,16 @@
     },
     {
      "cover": "BKN",
-     "base": 4200
+     "base": 4600
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCKH 011800Z 02005KT 340V050 9999 FEW012 SCT034 BKN042 17/09 Q1021 NOSIG RMK A3016(P)="
+   "rawOb": "METAR RCKH 011900Z 35004KT 290V020 9999 FEW012 SCT034 BKN046 17/09 Q1022 NOSIG RMK A3018(Q)="
   },
   "RCMQ": {
-   "reportTime": "2027-01-01T18:00:00Z",
-   "wdir": 20,
-   "wspd": 7,
+   "reportTime": "2027-01-01T19:00:00Z",
+   "wdir": 10,
+   "wspd": 10,
    "wgst": null,
    "visib": "6+",
    "clouds": [
@@ -64,7 +64,7 @@
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCMQ 011800Z 02007KT 9999 FEW012 BKN040 11/08 Q1023 RMK A3023="
+   "rawOb": "METAR RCMQ 011900Z 01010KT 9999 FEW012 BKN040 11/08 Q1024 RMK A3025="
   },
   "RCNN": {
    "reportTime": "2027-01-01T18:00:00Z",
@@ -86,8 +86,8 @@
    "rawOb": "METAR RCNN 011800Z 36003KT 9999 FEW012 BKN040 13/07 Q1022 RMK A3020="
   },
   "RCQC": {
-   "reportTime": "2027-01-01T18:00:00Z",
-   "wdir": 30,
+   "reportTime": "2027-01-01T19:00:00Z",
+   "wdir": 20,
    "wspd": 22,
    "wgst": 32,
    "visib": "6+",
@@ -106,12 +106,12 @@
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCQC 011800Z 03022G32KT 9999 SCT010 BKN020 BKN050 16/12 Q1024 RMK A3025="
+   "rawOb": "METAR RCQC 011900Z 02022G32KT 9999 SCT010 BKN020 BKN050 16/12 Q1024 RMK A3025="
   },
   "RCSS": {
-   "reportTime": "2027-01-01T18:00:00Z",
-   "wdir": 110,
-   "wspd": 9,
+   "reportTime": "2027-01-01T19:00:00Z",
+   "wdir": 90,
+   "wspd": 6,
    "wgst": null,
    "visib": "6+",
    "clouds": [
@@ -129,11 +129,11 @@
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCSS 011800Z 11009KT 9999 FEW012 BKN030 BKN045 12/08 Q1026 NOSIG RMK A3032(D)="
+   "rawOb": "METAR RCSS 011900Z 09006KT 9999 FEW012 BKN030 BKN045 12/08 Q1026 NOSIG RMK A3032(E)="
   },
   "RCTP": {
-   "reportTime": "2027-01-01T18:30:00Z",
-   "wdir": 60,
+   "reportTime": "2027-01-01T19:00:00Z",
+   "wdir": 50,
    "wspd": 15,
    "wgst": null,
    "visib": "6+",
@@ -147,8 +147,8 @@
      "base": 2800
     }
    ],
-   "wxString": "",
-   "rawOb": "METAR RCTP 011830Z 06015KT 9999 FEW015 BKN028 13/09 Q1026 NOSIG RMK A3031(M)="
+   "wxString": "-DZ",
+   "rawOb": "METAR RCTP 011900Z 05015KT 9999 -DZ FEW015 BKN028 13/09 Q1026 WS ALL RWY NOSIG RMK A3031(O)="
   },
   "RCCM": {
    "reportTime": "2027-01-01T10:00:00Z",
@@ -212,9 +212,9 @@
    "rawOb": "METAR RCLM 011000Z 04017KT 9999 FEW010 BKN025 22/18 Q1019 RMK A3009="
   },
   "RCYU": {
-   "reportTime": "2027-01-01T18:00:00Z",
-   "wdir": 0,
-   "wspd": 0,
+   "reportTime": "2027-01-01T19:00:00Z",
+   "wdir": 270,
+   "wspd": 3,
    "wgst": null,
    "visib": 4.35,
    "clouds": [
@@ -232,7 +232,7 @@
     }
    ],
    "wxString": "-RA",
-   "rawOb": "METAR RCYU 011800Z 00000KT 7000 -RA FEW010 BKN025 BKN050 14/12 Q1025 RMK A3029 RA AMT 0.2MM="
+   "rawOb": "METAR RCYU 011900Z 27003KT 7000 -RA FEW010 BKN025 BKN050 14/12 Q1025 RMK A3028 RA AMT 0.5MM="
   },
   "RCBS": {
    "reportTime": "2027-01-01T13:00:00Z",
@@ -319,7 +319,7 @@
    "rawOb": "METAR RCWA 011000Z 03026G37KT 9999 BKN020 16/12 Q1021="
   },
   "RCKU": {
-   "reportTime": "2027-01-01T18:00:00Z",
+   "reportTime": "2027-01-01T19:00:00Z",
    "wdir": 360,
    "wspd": 7,
    "wgst": null,
@@ -339,7 +339,7 @@
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCKU 011800Z 36007KT 9999 FEW012 SCT025 BKN050 13/11 Q1022 RMK A3019="
+   "rawOb": "METAR RCKU 011900Z 36007KT 9999 FEW012 SCT025 BKN050 13/11 Q1022 RMK A3020="
   },
   "RCGI": {
    "reportTime": "2027-01-01T10:00:00Z",
