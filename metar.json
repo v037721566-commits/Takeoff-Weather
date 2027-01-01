@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T19:14:35.432664+00:00",
+ "updated": "2027-01-01T19:34:41.596134+00:00",
  "stations": {
   "RCFN": {
    "reportTime": "2027-01-01T12:00:00Z",
@@ -132,9 +132,9 @@
    "rawOb": "METAR RCSS 011900Z 09006KT 9999 FEW012 BKN030 BKN045 12/08 Q1026 NOSIG RMK A3032(E)="
   },
   "RCTP": {
-   "reportTime": "2027-01-01T19:00:00Z",
-   "wdir": 50,
-   "wspd": 15,
+   "reportTime": "2027-01-01T19:30:00Z",
+   "wdir": 40,
+   "wspd": 16,
    "wgst": null,
    "visib": "6+",
    "clouds": [
@@ -148,7 +148,7 @@
     }
    ],
    "wxString": "-DZ",
-   "rawOb": "METAR RCTP 011900Z 05015KT 9999 -DZ FEW015 BKN028 13/09 Q1026 WS ALL RWY NOSIG RMK A3031(O)="
+   "rawOb": "METAR RCTP 011930Z 04016KT 9999 -DZ FEW015 BKN028 12/09 Q1026 WS ALL RWY NOSIG RMK A3032(P)="
   },
   "RCCM": {
    "reportTime": "2027-01-01T10:00:00Z",
