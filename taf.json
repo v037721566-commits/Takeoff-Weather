@@ -1,6 +1,24 @@
 {
- "updated": "2027-01-01T20:44:25.026774+00:00",
+ "updated": "2027-01-01T21:04:30.775740+00:00",
  "stations": {
+  "RCFN": {
+   "issueTime": "2027-01-01T17:00:00.000Z",
+   "rawTAF": "TAF RCFN 011700Z 0118/0218 01005KT 9999 FEW010 BKN032 TEMPO 0204/0210 08010KT",
+   "fcsts": [
+    {
+     "timeFrom": 1798826400,
+     "timeTo": 1798912800,
+     "fcstChange": null,
+     "wxString": null
+    },
+    {
+     "timeFrom": 1798862400,
+     "timeTo": 1798884000,
+     "fcstChange": "TEMPO",
+     "wxString": null
+    }
+   ]
+  },
   "RCKH": {
    "issueTime": "2027-01-01T17:00:00.000Z",
    "rawTAF": "TAF RCKH 011700Z 0118/0224 33005KT 9999 FEW010 BKN032 TEMPO 0118/0124 05005KT 7000 TEMPO 0204/0210 27008KT TEMPO 0218/0224 05005KT 7000",
@@ -188,24 +206,6 @@
     {
      "timeFrom": 1798912800,
      "timeTo": 1798934400,
-     "fcstChange": "TEMPO",
-     "wxString": null
-    }
-   ]
-  },
-  "RCFN": {
-   "issueTime": "2027-01-01T17:00:00.000Z",
-   "rawTAF": "TAF RCFN 011700Z 0118/0218 01005KT 9999 FEW010 BKN032 TEMPO 0204/0210 08010KT",
-   "fcsts": [
-    {
-     "timeFrom": 1798826400,
-     "timeTo": 1798912800,
-     "fcstChange": null,
-     "wxString": null
-    },
-    {
-     "timeFrom": 1798862400,
-     "timeTo": 1798884000,
      "fcstChange": "TEMPO",
      "wxString": null
     }
