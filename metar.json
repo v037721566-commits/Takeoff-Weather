@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T19:04:28.145185+00:00",
+ "updated": "2027-01-01T19:14:35.432664+00:00",
  "stations": {
   "RCFN": {
    "reportTime": "2027-01-01T12:00:00Z",
@@ -67,7 +67,7 @@
    "rawOb": "METAR RCMQ 011900Z 01010KT 9999 FEW012 BKN040 11/08 Q1024 RMK A3025="
   },
   "RCNN": {
-   "reportTime": "2027-01-01T18:00:00Z",
+   "reportTime": "2027-01-01T19:00:00Z",
    "wdir": 360,
    "wspd": 3,
    "wgst": null,
@@ -83,7 +83,7 @@
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCNN 011800Z 36003KT 9999 FEW012 BKN040 13/07 Q1022 RMK A3020="
+   "rawOb": "METAR COR RCNN 011900Z 36003KT 9999 FEW012 BKN040 13/07 Q1023 RMK A3021="
   },
   "RCQC": {
    "reportTime": "2027-01-01T19:00:00Z",
