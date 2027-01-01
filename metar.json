@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T21:04:30.676757+00:00",
+ "updated": "2027-01-01T21:24:24.150465+00:00",
  "stations": {
   "RCFN": {
    "reportTime": "2027-01-01T12:00:00Z",
@@ -66,44 +66,6 @@
    "wxString": "",
    "rawOb": "METAR RCMQ 012100Z 02006KT 9999 FEW012 BKN040 12/08 Q1024 NOSIG RMK A3025="
   },
-  "RCSS": {
-   "reportTime": "2027-01-01T21:00:00Z",
-   "wdir": 100,
-   "wspd": 7,
-   "wgst": null,
-   "visib": "6+",
-   "clouds": [
-    {
-     "cover": "FEW",
-     "base": 1200
-    },
-    {
-     "cover": "BKN",
-     "base": 3200
-    }
-   ],
-   "wxString": "",
-   "rawOb": "METAR RCSS 012100Z 10007KT 9999 FEW012 BKN032 12/08 Q1027 NOSIG RMK A3033(G)="
-  },
-  "RCTP": {
-   "reportTime": "2027-01-01T21:00:00Z",
-   "wdir": 50,
-   "wspd": 16,
-   "wgst": null,
-   "visib": "6+",
-   "clouds": [
-    {
-     "cover": "FEW",
-     "base": 1500
-    },
-    {
-     "cover": "BKN",
-     "base": 2800
-    }
-   ],
-   "wxString": "",
-   "rawOb": "METAR RCTP 012100Z 05016KT 9999 FEW015 BKN028 13/09 Q1026 WS R05L NOSIG RMK A3031(T)="
-  },
   "RCNN": {
    "reportTime": "2027-01-01T21:00:00Z",
    "wdir": 10,
@@ -145,6 +107,44 @@
    ],
    "wxString": "",
    "rawOb": "METAR RCQC 012100Z 03021G31KT 9999 SCT010 BKN020 BKN040 16/11 Q1025 NOSIG RMK A3027="
+  },
+  "RCSS": {
+   "reportTime": "2027-01-01T21:00:00Z",
+   "wdir": 100,
+   "wspd": 7,
+   "wgst": null,
+   "visib": "6+",
+   "clouds": [
+    {
+     "cover": "FEW",
+     "base": 1200
+    },
+    {
+     "cover": "BKN",
+     "base": 3200
+    }
+   ],
+   "wxString": "",
+   "rawOb": "METAR RCSS 012100Z 10007KT 9999 FEW012 BKN032 12/08 Q1027 NOSIG RMK A3033(G)="
+  },
+  "RCTP": {
+   "reportTime": "2027-01-01T21:00:00Z",
+   "wdir": 50,
+   "wspd": 16,
+   "wgst": null,
+   "visib": "6+",
+   "clouds": [
+    {
+     "cover": "FEW",
+     "base": 1500
+    },
+    {
+     "cover": "BKN",
+     "base": 2800
+    }
+   ],
+   "wxString": "",
+   "rawOb": "METAR RCTP 012100Z 05016KT 9999 FEW015 BKN028 13/09 Q1026 WS R05L NOSIG RMK A3031(T)="
   },
   "RCCM": {
    "reportTime": "2027-01-01T10:00:00Z",
