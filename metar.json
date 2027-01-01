@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T05:04:32.291065+00:00",
+ "updated": "2027-01-01T05:14:39.874970+00:00",
  "stations": {
   "RCFN": {
    "reportTime": "2027-01-01T05:00:00Z",
@@ -296,19 +296,19 @@
    "rawOb": "METAR RCKW 010500Z 05020G40KT 330V120 9999 FEW020 SCT040 BKN080 22/14 Q1018 NOSIG RMK STRONG CROSS WIND IN APCH A3008(D)="
   },
   "RCWA": {
-   "reportTime": "2027-01-01T04:00:00Z",
+   "reportTime": "2027-01-01T05:00:00Z",
    "wdir": 30,
-   "wspd": 30,
-   "wgst": 42,
+   "wspd": 31,
+   "wgst": null,
    "visib": "6+",
    "clouds": [
     {
-     "cover": "SCT",
+     "cover": "BKN",
      "base": 2400
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCWA 010400Z 03030G42KT 9999 SCT024 18/13 Q1021="
+   "rawOb": "METAR RCWA 010500Z 03031KT 9999 BKN024 19/14 Q1020 RMK MAX WND 40KT="
   },
   "RCKU": {
    "reportTime": "2027-01-01T05:00:00Z",
