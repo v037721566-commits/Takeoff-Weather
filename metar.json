@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T08:04:27.578262+00:00",
+ "updated": "2027-01-01T08:14:31.941581+00:00",
  "stations": {
   "RCFN": {
    "reportTime": "2027-01-01T08:00:00Z",
@@ -151,23 +151,19 @@
    "rawOb": "METAR RCTP 010800Z 05022KT 9999 FEW018 BKN030 BKN040 12/07 Q1025 NOSIG RMK A3028(N)="
   },
   "RCCM": {
-   "reportTime": "2027-01-01T07:00:00Z",
+   "reportTime": "2027-01-01T08:00:00Z",
    "wdir": 10,
-   "wspd": 30,
+   "wspd": 29,
    "wgst": null,
    "visib": "6+",
    "clouds": [
-    {
-     "cover": "SCT",
-     "base": 1000
-    },
     {
      "cover": "BKN",
      "base": 1800
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCCM 010700Z 01030KT 9999 SCT010 BKN018 17/11 Q1021 RMK MAX WND 39KT="
+   "rawOb": "METAR RCCM 010800Z 01029KT 9999 BKN018 17/11 Q1020 RMK MAX WND 37KT="
   },
   "RCMT": {
    "reportTime": "2027-01-01T08:00:00Z",
@@ -296,19 +292,19 @@
    "rawOb": "METAR RCKW 010800Z 05017G34KT 360V100 9999 FEW015 SCT045 BKN075 21/13 Q1018 NOSIG RMK STRONG CROSS WIND IN APCH A3008(G)="
   },
   "RCWA": {
-   "reportTime": "2027-01-01T07:00:00Z",
-   "wdir": 30,
-   "wspd": 29,
-   "wgst": 39,
+   "reportTime": "2027-01-01T08:00:00Z",
+   "wdir": 20,
+   "wspd": 28,
+   "wgst": 38,
    "visib": "6+",
    "clouds": [
     {
-     "cover": "FEW",
-     "base": 2300
+     "cover": "SCT",
+     "base": 2200
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCWA 010700Z 03029G39KT 9999 FEW023 17/13 Q1020="
+   "rawOb": "METAR RCWA 010800Z 02028G38KT 9999 SCT022 16/12 Q1020="
   },
   "RCKU": {
    "reportTime": "2027-01-01T08:00:00Z",
