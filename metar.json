@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-02T01:04:31.452362+00:00",
+ "updated": "2027-01-02T01:14:26.555299+00:00",
  "stations": {
   "RCFN": {
    "reportTime": "2027-01-02T01:00:00Z",
@@ -308,23 +308,23 @@
    "rawOb": "METAR RCKW 020100Z 04010G22KT 350V130 9999 FEW015 SCT040 BKN090 20/12 Q1024 NOSIG RMK A3024(J)="
   },
   "RCWA": {
-   "reportTime": "2027-01-02T00:00:00Z",
+   "reportTime": "2027-01-02T01:00:00Z",
    "wdir": 30,
-   "wspd": 22,
+   "wspd": 23,
    "wgst": null,
    "visib": "6+",
    "clouds": [
     {
      "cover": "FEW",
-     "base": 2200
+     "base": 1900
     },
     {
-     "cover": "OVC",
+     "cover": "SCT",
      "base": 5000
     }
    ],
    "wxString": "",
-   "rawOb": "METAR RCWA 020000Z 03022KT 9999 FEW022 OVC050 16/13 Q1026 RMK MAX WND 30KT="
+   "rawOb": "METAR RCWA 020100Z 03023KT 9999 FEW019 SCT050 17/13 Q1026="
   },
   "RCKU": {
    "reportTime": "2027-01-02T01:00:00Z",
