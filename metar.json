@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-02T05:44:45.241751+00:00",
+ "updated": "2027-01-02T05:54:39.968941+00:00",
  "stations": {
   "RCFN": {
    "reportTime": "2027-01-02T05:30:00Z",
@@ -353,9 +353,9 @@
    "rawOb": "METAR RCGI 020500Z 02020KT 9999 VCSH FEW012 BKN018 BKN035 20/15 Q1023 NOSIG RMK A3023(H)="
   },
   "RCLY": {
-   "reportTime": "2027-01-02T05:00:00Z",
+   "reportTime": "2027-01-02T05:46:00Z",
    "wdir": 70,
-   "wspd": 9,
+   "wspd": 10,
    "wgst": null,
    "visib": "6+",
    "clouds": [
@@ -368,8 +368,8 @@
      "base": 4000
     }
    ],
-   "wxString": "",
-   "rawOb": "METAR RCLY 020500Z 07009KT 040V120 9999 FEW015 BKN040 22/18 Q1022 NOSIG RMK 36005KT/R13 MAX WND 16KT/R31 13KT/R13 A3020(U)="
+   "wxString": "-DZ",
+   "rawOb": "SPECI RCLY 020546Z 07010KT 040V120 9999 -DZ FEW015 BKN040 21/18 Q1022 NOSIG RMK 04005KT/R13 MAX WND 17KT/R31 13KT/R13 A3019(W)="
   }
  }
 }
