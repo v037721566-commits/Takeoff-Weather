@@ -1,29 +1,6 @@
 {
- "updated": "2027-01-02T06:34:26.278878+00:00",
+ "updated": "2027-01-02T06:54:39.194969+00:00",
  "stations": {
-  "RCFN": {
-   "reportTime": "2027-01-02T06:30:00Z",
-   "wdir": 10,
-   "wspd": 5,
-   "wgst": null,
-   "visib": "6+",
-   "clouds": [
-    {
-     "cover": "FEW",
-     "base": 1500
-    },
-    {
-     "cover": "SCT",
-     "base": 2800
-    },
-    {
-     "cover": "BKN",
-     "base": 3500
-    }
-   ],
-   "wxString": "",
-   "rawOb": "METAR RCFN 020630Z 01005KT 320V050 9999 FEW015 SCT028 BKN035 20/12 Q1023 NOSIG RMK A3022(K)="
-  },
   "RCKH": {
    "reportTime": "2027-01-02T06:30:00Z",
    "wdir": 350,
@@ -145,6 +122,29 @@
    ],
    "wxString": "",
    "rawOb": "METAR RCTP 020630Z 04011KT 9999 FEW015 BKN028 13/08 Q1027 NOSIG RMK A3034(M)="
+  },
+  "RCFN": {
+   "reportTime": "2027-01-02T06:30:00Z",
+   "wdir": 10,
+   "wspd": 5,
+   "wgst": null,
+   "visib": "6+",
+   "clouds": [
+    {
+     "cover": "FEW",
+     "base": 1500
+    },
+    {
+     "cover": "SCT",
+     "base": 2800
+    },
+    {
+     "cover": "BKN",
+     "base": 3500
+    }
+   ],
+   "wxString": "",
+   "rawOb": "METAR RCFN 020630Z 01005KT 320V050 9999 FEW015 SCT028 BKN035 20/12 Q1023 NOSIG RMK A3022(K)="
   },
   "RCCM": {
    "reportTime": "2027-01-02T06:00:00Z",
